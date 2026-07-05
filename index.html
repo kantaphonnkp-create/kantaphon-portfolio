@@ -544,6 +544,9 @@
     .sg-lg-dev { background: rgba(255,255,255,0.55); }
     .sg-lg-growth { background: transparent; border: 1.6px dashed rgba(255,255,255,0.75); }
     .sg-legend-note { text-align: center; font-size: 0.74rem; color: rgba(255,255,255,0.4); margin: 0.7rem 0 0; }
+    .sg-cite { text-align: center; font-size: 0.7rem; color: rgba(255,255,255,0.35); margin: 0.5rem 0 0; line-height: 1.5; }
+    .sg-cite a { color: rgba(255,255,255,0.55); text-decoration: none; border-bottom: 1px solid rgba(255,255,255,0.25); }
+    .sg-cite a:hover { color: var(--accent); border-bottom-color: var(--accent); }
 
     /* Evidence panel — the real proof behind the selected scenario */
     .sg-detail {
@@ -1559,6 +1562,7 @@
         <span class="sg-lg"><span class="sg-lg-dot sg-lg-growth"></span>Growth goal — want to develop</span>
       </div>
       <p class="sg-legend-note">Circle size reflects current proficiency level</p>
+      <p class="sg-cite">Soft-skill framework based on the <a href="https://www.weforum.org/publications/the-future-of-jobs-report-2023/" target="_blank" rel="noopener">WEF Future of Jobs Report (2023)</a> · Hard skills mapped to <a href="https://www.onetonline.org/" target="_blank" rel="noopener">O*NET</a> occupational categories</p>
     </div>
   </section>
 
@@ -1878,13 +1882,13 @@
         { id: '__hc_sk_6', icon: '🤝', name: 'Client Relationship Management',         level: 55, status: 'growth',     description: 'Building and maintaining strong client relationships through effective communication and follow-through.' }
       ],
       soft_skills: [
-        { id: '__hc_ss_1', name: 'Leadership',        cluster: 'People Skills', level: 72, status: 'developing' },
-        { id: '__hc_ss_2', name: 'Communication',     cluster: 'People Skills', level: 90, status: 'strength' },
-        { id: '__hc_ss_3', name: 'Teamwork',           cluster: 'People Skills', level: 85, status: 'strength' },
-        { id: '__hc_ss_4', name: 'Creative Thinking',  cluster: 'Creative',     level: 68, status: 'developing' },
-        { id: '__hc_ss_5', name: 'Problem Solving',    cluster: 'Creative',     level: 65, status: 'developing' },
-        { id: '__hc_ss_6', name: 'Adaptability',       cluster: 'Personal',     level: 75, status: 'developing' },
-        { id: '__hc_ss_7', name: 'Time Management',    cluster: 'Personal',     level: 58, status: 'growth' }
+        { id: '__hc_ss_1', name: 'Leadership & Social Influence', cluster: 'Working with Others', level: 72, status: 'developing' },
+        { id: '__hc_ss_2', name: 'Communication',                cluster: 'Working with Others', level: 90, status: 'strength' },
+        { id: '__hc_ss_3', name: 'Teamwork',                     cluster: 'Working with Others', level: 85, status: 'strength' },
+        { id: '__hc_ss_4', name: 'Creative Thinking',            cluster: 'Cognitive',           level: 68, status: 'developing' },
+        { id: '__hc_ss_5', name: 'Analytical Thinking',          cluster: 'Cognitive',           level: 65, status: 'developing' },
+        { id: '__hc_ss_6', name: 'Resilience & Adaptability',    cluster: 'Self-Efficacy',       level: 75, status: 'developing' },
+        { id: '__hc_ss_7', name: 'Curiosity & Lifelong Learning', cluster: 'Self-Efficacy',      level: 58, status: 'growth' }
       ],
       connections: [
         { id: '__hc_cn_1', label: 'Research Reports',    hardIds: ['__hc_sk_1', '__hc_sk_2'], softIds: ['__hc_ss_2'],
@@ -1963,6 +1967,25 @@
         });
         if (changedE) setData('cms_skill_connections', cnE);
         localStorage.setItem('cms_conn_evidence_v1', '1');
+      }
+
+      // Re-label built-in soft skills to the WEF Future of Jobs framework
+      // (name + cluster only; keep the user's own level/status)
+      if (!localStorage.getItem('cms_wef_v1')) {
+        var wef = {
+          '__hc_ss_1': { name: 'Leadership & Social Influence',   cluster: 'Working with Others' },
+          '__hc_ss_2': { name: 'Communication',                   cluster: 'Working with Others' },
+          '__hc_ss_3': { name: 'Teamwork',                        cluster: 'Working with Others' },
+          '__hc_ss_4': { name: 'Creative Thinking',               cluster: 'Cognitive' },
+          '__hc_ss_5': { name: 'Analytical Thinking',             cluster: 'Cognitive' },
+          '__hc_ss_6': { name: 'Resilience & Adaptability',       cluster: 'Self-Efficacy' },
+          '__hc_ss_7': { name: 'Curiosity & Lifelong Learning',   cluster: 'Self-Efficacy' }
+        };
+        var ssW = getData('cms_soft_skills') || [];
+        var chW = false;
+        ssW.forEach(function(s) { if (wef[s.id]) { s.name = wef[s.id].name; s.cluster = wef[s.id].cluster; chW = true; } });
+        if (chW) setData('cms_soft_skills', ssW);
+        localStorage.setItem('cms_wef_v1', '1');
       }
 
       // Backfill status (+ level) onto built-in skills saved before these
