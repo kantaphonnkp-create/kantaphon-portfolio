@@ -503,6 +503,28 @@
 
     .skill-card p { font-size: 0.85rem; color: var(--muted); margin-bottom: 1.2rem; }
 
+    /* ── SOFT SKILLS NETWORK GRAPH ── */
+    #soft-skills {
+      position: relative;
+      background-size: cover;
+      background-position: center;
+    }
+    #soft-skills::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.80);
+      z-index: 0;
+    }
+    #soft-skills > * { position: relative; z-index: 1; }
+    .sg-wrap { max-width: 960px; margin: 0 auto; }
+    .sg-graph { width: 100%; height: auto; display: block; overflow: visible; }
+    .sg-node { cursor: default; }
+    @keyframes sg-breathe { 0%,100%{opacity:.85} 50%{opacity:1} }
+    .sg-main { animation: sg-breathe 3.5s ease-in-out infinite; }
+    /* Section visibility — toggled from admin via cms_section_visibility */
+    .vis-hidden { display: none !important; }
+
     /* ── EXPERIENCE (with background image + horizontal timeline) ── */
     #experience {
       position: relative;
@@ -1439,6 +1461,17 @@
     </div>
   </section>
 
+  <!-- SOFT SKILLS NETWORK GRAPH -->
+  <section id="soft-skills">
+    <p class="section-label">How I work with others</p>
+    <h2 class="section-title">Soft Skills</h2>
+    <div class="divider"></div>
+    <div class="sg-wrap">
+      <svg id="sg-graph" viewBox="0 0 900 520" xmlns="http://www.w3.org/2000/svg"
+           class="sg-graph" aria-label="Soft Skills Network"></svg>
+    </div>
+  </section>
+
   <!-- EXPERIENCE -->
   <section id="experience">
     <p class="section-label">Where I've worked</p>
@@ -1705,7 +1738,7 @@
        localStorage so it can be edited from admin.html. Keep in sync
        with SEED_DATA in admin.html. ── */
     var SEED_FLAG = 'cms_seeded_v1';
-    var LS = { experience:'cms_experience', competitions:'cms_competitions', certificates:'cms_certificates', portfolio:'cms_portfolio', skills:'cms_skills' };
+    var LS = { experience:'cms_experience', competitions:'cms_competitions', certificates:'cms_certificates', portfolio:'cms_portfolio', skills:'cms_skills', soft_skills:'cms_soft_skills' };
     var SEED_DATA = {
       experience: [
         {
@@ -1753,6 +1786,15 @@
         { id: '__hc_sk_4', icon: '🎯', name: 'Digital Marketing Strategy',             description: 'Planning and executing digital campaigns with a focus on audience targeting, content relevance, and measurable results.' },
         { id: '__hc_sk_5', icon: '📈', name: 'Competitive Intelligence',               description: 'Monitoring competitor strategies and market positioning to inform smarter business decisions.' },
         { id: '__hc_sk_6', icon: '🤝', name: 'Client Relationship Management',         description: 'Building and maintaining strong client relationships through effective communication and follow-through.' }
+      ],
+      soft_skills: [
+        { id: '__hc_ss_1', name: 'Leadership',        cluster: 'People Skills', level: 85 },
+        { id: '__hc_ss_2', name: 'Communication',     cluster: 'People Skills', level: 90 },
+        { id: '__hc_ss_3', name: 'Teamwork',           cluster: 'People Skills', level: 88 },
+        { id: '__hc_ss_4', name: 'Creative Thinking',  cluster: 'Creative',     level: 80 },
+        { id: '__hc_ss_5', name: 'Problem Solving',    cluster: 'Creative',     level: 78 },
+        { id: '__hc_ss_6', name: 'Adaptability',       cluster: 'Personal',     level: 85 },
+        { id: '__hc_ss_7', name: 'Time Management',    cluster: 'Personal',     level: 82 }
       ]
     };
 
@@ -1760,6 +1802,8 @@
       // Seed skills separately so existing users (already flagged v1) also get defaults
       var sk = getData('cms_skills');
       if (!sk || !sk.length) setData('cms_skills', SEED_DATA.skills);
+      var ss = getData('cms_soft_skills');
+      if (!ss || !ss.length) setData('cms_soft_skills', SEED_DATA.soft_skills);
 
       if (localStorage.getItem(SEED_FLAG)) return;
       Object.keys(LS).forEach(function(sec) {
@@ -2027,6 +2071,207 @@
       }).join('');
     }
 
+    function sgClusterCenters(n, W, H) {
+      if (n === 1) return [{x:W/2, y:H/2}];
+      if (n === 2) return [{x:W*0.28,y:H/2},{x:W*0.72,y:H/2}];
+      if (n === 3) return [{x:W*0.2,y:H*0.38},{x:W*0.8,y:H*0.38},{x:W*0.5,y:H*0.70}];
+      var cx=W/2,cy=H/2,rx=W*0.33,ry=H*0.35;
+      return Array.from({length:n},function(_,i){
+        var a=(2*Math.PI*i/n)-Math.PI/2;
+        return {x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a)};
+      });
+    }
+
+    function renderSoftSkillsGraph() {
+      var svg = document.getElementById('sg-graph');
+      if (!svg) return;
+      svg.innerHTML = '';
+      var items = getData('cms_soft_skills') || [];
+      if (!items.length) return;
+
+      var W=900, H=520;
+      var clusterMap={}, clusterOrder=[];
+      items.forEach(function(s){
+        var c=(s.cluster||'General').trim();
+        if(!clusterMap[c]){clusterMap[c]=[];clusterOrder.push(c);}
+        clusterMap[c].push(s);
+      });
+      var N=clusterOrder.length;
+
+      var st=getComputedStyle(document.documentElement);
+      var accent=(st.getPropertyValue('--accent')||'').trim()||'#73e0e7';
+      var COLORS=[accent,'#a78bfa','#34d399','#fb7185','#fbbf24','#38bdf8'];
+      var centers=sgClusterCenters(N,W,H);
+
+      var nodePos={};
+      clusterOrder.forEach(function(cn,ci){
+        var center=centers[ci];
+        var nodes=clusterMap[cn];
+        var M=nodes.length;
+        nodes.forEach(function(node,ni){
+          var angle=(2*Math.PI*ni/M)-Math.PI/2;
+          var r=M===1?0:Math.min(55+M*12,100);
+          nodePos[node.id]={
+            x:center.x+(M>1?r*Math.cos(angle):0),
+            y:center.y+(M>1?r*Math.sin(angle):0),
+            color:COLORS[ci%COLORS.length]
+          };
+        });
+      });
+
+      // Cluster halos
+      clusterOrder.forEach(function(cn,ci){
+        var center=centers[ci];
+        var M=clusterMap[cn].length;
+        var r=M===1?55:Math.min(55+M*12,100)+50;
+        var color=COLORS[ci%COLORS.length];
+        var el=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+        el.setAttribute('cx',center.x.toFixed(1));
+        el.setAttribute('cy',center.y.toFixed(1));
+        el.setAttribute('rx',(r*1.3).toFixed(1));
+        el.setAttribute('ry',r.toFixed(1));
+        el.setAttribute('fill',color);
+        el.setAttribute('fill-opacity','0.06');
+        el.setAttribute('stroke',color);
+        el.setAttribute('stroke-opacity','0.18');
+        el.setAttribute('stroke-width','1');
+        svg.appendChild(el);
+      });
+
+      // Lines within clusters
+      clusterOrder.forEach(function(cn,ci){
+        var nodes=clusterMap[cn];
+        var color=COLORS[ci%COLORS.length];
+        for(var a=0;a<nodes.length;a++){
+          for(var b=a+1;b<nodes.length;b++){
+            var pa=nodePos[nodes[a].id];
+            var pb=nodePos[nodes[b].id];
+            if(!pa||!pb) continue;
+            var line=document.createElementNS('http://www.w3.org/2000/svg','line');
+            line.setAttribute('x1',pa.x.toFixed(1));
+            line.setAttribute('y1',pa.y.toFixed(1));
+            line.setAttribute('x2',pb.x.toFixed(1));
+            line.setAttribute('y2',pb.y.toFixed(1));
+            line.setAttribute('stroke',color);
+            line.setAttribute('stroke-width','1.5');
+            line.setAttribute('stroke-opacity','0.35');
+            svg.appendChild(line);
+          }
+        }
+      });
+
+      // Nodes
+      items.forEach(function(s){
+        var pos=nodePos[s.id];
+        if(!pos) return;
+        var level=Math.max(10,Math.min(100,parseInt(s.level)||70));
+        var nodeR=Math.round(16+(level/100)*24);
+        var color=pos.color;
+
+        var g=document.createElementNS('http://www.w3.org/2000/svg','g');
+        g.setAttribute('class','sg-node');
+
+        var glow=document.createElementNS('http://www.w3.org/2000/svg','circle');
+        glow.setAttribute('cx',pos.x.toFixed(1));
+        glow.setAttribute('cy',pos.y.toFixed(1));
+        glow.setAttribute('r',nodeR+7);
+        glow.setAttribute('fill',color);
+        glow.setAttribute('fill-opacity','0.18');
+        g.appendChild(glow);
+
+        var circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
+        circle.setAttribute('cx',pos.x.toFixed(1));
+        circle.setAttribute('cy',pos.y.toFixed(1));
+        circle.setAttribute('r',nodeR);
+        circle.setAttribute('fill',color);
+        circle.setAttribute('fill-opacity','0.88');
+        circle.setAttribute('class','sg-main');
+        g.appendChild(circle);
+
+        var fs=nodeR<22?9:nodeR<30?10:12;
+        var pct=document.createElementNS('http://www.w3.org/2000/svg','text');
+        pct.setAttribute('x',pos.x.toFixed(1));
+        pct.setAttribute('y',(pos.y+fs*0.38).toFixed(1));
+        pct.setAttribute('text-anchor','middle');
+        pct.setAttribute('dominant-baseline','middle');
+        pct.setAttribute('fill','#000');
+        pct.setAttribute('font-size',fs);
+        pct.setAttribute('font-weight','700');
+        pct.setAttribute('font-family','Poppins,sans-serif');
+        pct.textContent=level+'%';
+        g.appendChild(pct);
+
+        var lbl=document.createElementNS('http://www.w3.org/2000/svg','text');
+        lbl.setAttribute('x',pos.x.toFixed(1));
+        lbl.setAttribute('y',(pos.y+nodeR+16).toFixed(1));
+        lbl.setAttribute('text-anchor','middle');
+        lbl.setAttribute('fill','#ffffff');
+        lbl.setAttribute('fill-opacity','0.92');
+        lbl.setAttribute('font-size','11');
+        lbl.setAttribute('font-weight','600');
+        lbl.setAttribute('font-family','Poppins,sans-serif');
+        lbl.textContent=s.name;
+        g.appendChild(lbl);
+
+        svg.appendChild(g);
+      });
+
+      // Cluster name labels
+      clusterOrder.forEach(function(cn,ci){
+        var center=centers[ci];
+        var M=clusterMap[cn].length;
+        var r=M===1?0:Math.min(55+M*12,100);
+        var color=COLORS[ci%COLORS.length];
+        var ly=center.y-r-22;
+        var tw=cn.length*6.5+16;
+
+        var pill=document.createElementNS('http://www.w3.org/2000/svg','rect');
+        pill.setAttribute('x',(center.x-tw/2).toFixed(1));
+        pill.setAttribute('y',(ly-11).toFixed(1));
+        pill.setAttribute('width',tw.toFixed(1));
+        pill.setAttribute('height','18');
+        pill.setAttribute('rx','9');
+        pill.setAttribute('fill',color);
+        pill.setAttribute('fill-opacity','0.2');
+        pill.setAttribute('stroke',color);
+        pill.setAttribute('stroke-opacity','0.4');
+        pill.setAttribute('stroke-width','1');
+        svg.appendChild(pill);
+
+        var clbl=document.createElementNS('http://www.w3.org/2000/svg','text');
+        clbl.setAttribute('x',center.x.toFixed(1));
+        clbl.setAttribute('y',ly.toFixed(1));
+        clbl.setAttribute('text-anchor','middle');
+        clbl.setAttribute('dominant-baseline','middle');
+        clbl.setAttribute('fill',color);
+        clbl.setAttribute('font-size','10');
+        clbl.setAttribute('font-weight','700');
+        clbl.setAttribute('letter-spacing','0.08em');
+        clbl.setAttribute('font-family','Poppins,sans-serif');
+        clbl.textContent=cn.toUpperCase();
+        svg.appendChild(clbl);
+      });
+    }
+
+    function applyVisibility() {
+      var raw=localStorage.getItem('cms_section_visibility');
+      if(!raw) return;
+      try {
+        var vis=JSON.parse(raw);
+        var map={
+          about:'#about', skills:'#skills', soft_skills:'#soft-skills',
+          experience:'#experience', projects:'#projects',
+          certificates:'#certificates', education:'#education', contact:'#contact'
+        };
+        Object.keys(map).forEach(function(k){
+          var el=document.querySelector(map[k]);
+          if(!el) return;
+          if(vis[k]===false) el.classList.add('vis-hidden');
+          else el.classList.remove('vis-hidden');
+        });
+      } catch(e){}
+    }
+
     function applyProfilePhoto() {
       var heroPhoto  = localStorage.getItem('cms_profile_photo');
       // About Me photo is independent; if not set, fall back to the hero photo
@@ -2052,8 +2297,10 @@
       renderCertificates();
       renderPortfolio();
       renderSkills();
+      renderSoftSkillsGraph();
       applyBackground(); // after renderPortfolio so the injected #portfolio section exists
       applyProfilePhoto();
+      applyVisibility();
     }
 
     /* Load the published content.json (if present) into localStorage before

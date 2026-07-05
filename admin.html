@@ -831,6 +831,101 @@
       .form-row { grid-template-columns: 1fr; }
       .panel-header { flex-direction: column; align-items: flex-start; }
     }
+
+    /* ── TABS (Hard Skills / Soft Skills) ── */
+    .tab-bar {
+      display: flex;
+      gap: 0;
+      border-bottom: 2px solid var(--border2);
+      margin-bottom: 1.2rem;
+    }
+    .tab-btn {
+      padding: 0.5rem 1.1rem;
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: color 0.2s, border-color 0.2s;
+      font-family: inherit;
+    }
+    .tab-btn.active { color: var(--accent2); border-bottom-color: var(--accent2); }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* ── PANEL COLLAPSE + VISIBILITY controls ── */
+    .panel-header-actions {
+      display: flex;
+      gap: 0.35rem;
+      align-items: center;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .ph-btn {
+      background: var(--surface);
+      border: 1px solid var(--border2);
+      color: var(--muted);
+      border-radius: 7px;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0.85rem;
+      transition: color 0.2s, border-color 0.2s, background 0.2s;
+      flex-shrink: 0;
+    }
+    .ph-btn:hover { color: var(--text); border-color: var(--border); }
+    .ph-btn.vis-on  { color: var(--accent2); border-color: rgba(74,222,128,.35); background: rgba(74,222,128,.08); }
+    .ph-btn.vis-off { color: var(--danger);  border-color: var(--danger-dim);     background: var(--danger-dim); }
+    .ph-chevron { transition: transform 0.25s; display: inline-block; }
+    .section-panel.panel-collapsed .ph-chevron { transform: rotate(180deg); }
+    .section-panel.panel-collapsed > *:not(.panel-header) { display: none; }
+    .panel-toolbar { display: flex; justify-content: flex-end; margin-bottom: 1rem; }
+
+    /* ── SECTION VISIBILITY PANEL ── */
+    .vis-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.85rem 0;
+      border-bottom: 1px solid var(--border);
+      gap: 1rem;
+    }
+    .vis-row:last-child { border-bottom: none; }
+    .vis-label { font-size: 0.9rem; font-weight: 500; }
+    .vis-meta  { font-size: 0.77rem; color: var(--muted); margin-top: 0.15rem; }
+    .vis-toggle {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .vis-toggle-text { font-size: 0.78rem; color: var(--muted); min-width: 3.2rem; text-align: right; }
+    .vis-switch {
+      width: 40px; height: 22px;
+      background: var(--border2);
+      border-radius: 11px;
+      position: relative;
+      transition: background 0.25s;
+      flex-shrink: 0;
+    }
+    .vis-switch.on { background: var(--accent); }
+    .vis-switch::after {
+      content: '';
+      position: absolute;
+      width: 16px; height: 16px;
+      background: #fff;
+      border-radius: 50%;
+      top: 3px; left: 3px;
+      transition: transform 0.25s;
+    }
+    .vis-switch.on::after { transform: translateX(18px); }
   </style>
 </head>
 <body>
@@ -928,6 +1023,11 @@
           Profile Photo
         </div>
 
+        <div class="nav-item" data-section="visibility" onclick="switchSection('visibility')">
+          <span class="nav-icon">&#128065;</span>
+          Section Visibility
+        </div>
+
         <div class="nav-group-label">Publish</div>
 
         <div class="nav-item" data-section="publish" onclick="switchSection('publish')">
@@ -954,9 +1054,13 @@
             <div class="panel-title">Work Experience</div>
             <div class="panel-desc">All jobs are editable. They appear on the timeline in this order.</div>
           </div>
-          <button class="btn btn-primary" onclick="openModal('experience', null)">
-            + Add Experience
-          </button>
+          <div class="panel-header-actions">
+            <button class="ph-btn vis-btn" id="vis-btn-experience" title="Show / hide on site" onclick="toggleSectionVis('experience')">&#128065;</button>
+            <button class="ph-btn" title="Collapse panel" onclick="togglePanelCollapse('panel-experience')"><span class="ph-chevron">&#8963;</span></button>
+          </div>
+        </div>
+        <div class="panel-toolbar">
+          <button class="btn btn-primary" onclick="openModal('experience', null)">+ Add Experience</button>
         </div>
         <div id="list-experience" class="items-list"></div>
       </div>
@@ -968,9 +1072,13 @@
             <div class="panel-title">Competitions</div>
             <div class="panel-desc">All competitions are editable and appear on the portfolio in this order.</div>
           </div>
-          <button class="btn btn-primary" onclick="openModal('competitions', null)">
-            + Add Competition
-          </button>
+          <div class="panel-header-actions">
+            <button class="ph-btn vis-btn" id="vis-btn-competitions" title="Show / hide on site" onclick="toggleSectionVis('competitions')">&#128065;</button>
+            <button class="ph-btn" title="Collapse panel" onclick="togglePanelCollapse('panel-competitions')"><span class="ph-chevron">&#8963;</span></button>
+          </div>
+        </div>
+        <div class="panel-toolbar">
+          <button class="btn btn-primary" onclick="openModal('competitions', null)">+ Add Competition</button>
         </div>
         <div id="list-competitions" class="items-list"></div>
       </div>
@@ -982,9 +1090,13 @@
             <div class="panel-title">Certificates</div>
             <div class="panel-desc">All certificates are editable and appear on the portfolio in this order.</div>
           </div>
-          <button class="btn btn-primary" onclick="openModal('certificates', null)">
-            + Add Certificate
-          </button>
+          <div class="panel-header-actions">
+            <button class="ph-btn vis-btn" id="vis-btn-certificates" title="Show / hide on site" onclick="toggleSectionVis('certificates')">&#128065;</button>
+            <button class="ph-btn" title="Collapse panel" onclick="togglePanelCollapse('panel-certificates')"><span class="ph-chevron">&#8963;</span></button>
+          </div>
+        </div>
+        <div class="panel-toolbar">
+          <button class="btn btn-primary" onclick="openModal('certificates', null)">+ Add Certificate</button>
         </div>
         <div id="list-certificates" class="items-list"></div>
       </div>
@@ -996,25 +1108,46 @@
             <div class="panel-title">Portfolio / Work</div>
             <div class="panel-desc">All items here are fully editable &mdash; no built-in entries for this section.</div>
           </div>
-          <button class="btn btn-primary" onclick="openModal('portfolio', null)">
-            + Add Item
-          </button>
+          <div class="panel-header-actions">
+            <button class="ph-btn vis-btn" id="vis-btn-portfolio" title="Show / hide on site" onclick="toggleSectionVis('portfolio')">&#128065;</button>
+            <button class="ph-btn" title="Collapse panel" onclick="togglePanelCollapse('panel-portfolio')"><span class="ph-chevron">&#8963;</span></button>
+          </div>
+        </div>
+        <div class="panel-toolbar">
+          <button class="btn btn-primary" onclick="openModal('portfolio', null)">+ Add Item</button>
         </div>
         <div id="list-portfolio" class="items-list"></div>
       </div>
 
-      <!-- SKILLS -->
+      <!-- SKILLS (Hard + Soft tabs) -->
       <div class="section-panel" id="panel-skills">
         <div class="panel-header">
           <div>
             <div class="panel-title">Skills &amp; Competencies</div>
-            <div class="panel-desc">Add, edit, or remove the skill cards shown in the Skills section. Drag to reorder (coming soon).</div>
+            <div class="panel-desc">Manage Hard Skills (cards) and Soft Skills (network graph nodes).</div>
           </div>
-          <button class="btn btn-primary" onclick="openModal('skills', null)">
-            + Add Skill
-          </button>
+          <div class="panel-header-actions">
+            <button class="ph-btn vis-btn" id="vis-btn-skills" title="Show / hide Hard Skills on site" onclick="toggleSectionVis('skills')">&#128065;</button>
+            <button class="ph-btn vis-btn" id="vis-btn-soft_skills" title="Show / hide Soft Skills graph on site" onclick="toggleSectionVis('soft_skills')" style="font-size:0.7rem;font-weight:700;letter-spacing:-0.02em;">&#129504;&#8203;&#128065;</button>
+            <button class="ph-btn" title="Collapse panel" onclick="togglePanelCollapse('panel-skills')"><span class="ph-chevron">&#8963;</span></button>
+          </div>
         </div>
-        <div id="list-skills" class="items-list"></div>
+        <div class="tab-bar">
+          <button class="tab-btn active" id="skbtab-hard" onclick="switchSkillsTab('hard')">&#129504; Hard Skills</button>
+          <button class="tab-btn" id="skbtab-soft" onclick="switchSkillsTab('soft')">&#129504; Soft Skills (Network)</button>
+        </div>
+        <div class="tab-pane active" id="sk-tab-hard">
+          <div class="panel-toolbar">
+            <button class="btn btn-primary" onclick="openModal('skills', null)">+ Add Skill</button>
+          </div>
+          <div id="list-skills" class="items-list"></div>
+        </div>
+        <div class="tab-pane" id="sk-tab-soft">
+          <div class="panel-toolbar">
+            <button class="btn btn-primary" onclick="openModal('soft_skills', null)">+ Add Soft Skill</button>
+          </div>
+          <div id="list-soft_skills" class="items-list"></div>
+        </div>
       </div>
 
       <!-- THEME COLORS -->
@@ -1023,6 +1156,9 @@
           <div>
             <div class="panel-title">Theme Colors</div>
             <div class="panel-desc">Change the site's colors globally &mdash; CTA/accent, text, cards &amp; borders, and backgrounds. Pick any color you like.</div>
+          </div>
+          <div class="panel-header-actions">
+            <button class="ph-btn" title="Collapse panel" onclick="togglePanelCollapse('panel-theme')"><span class="ph-chevron">&#8963;</span></button>
           </div>
         </div>
 
@@ -1057,6 +1193,9 @@
             <div class="panel-title">Backgrounds</div>
             <div class="panel-desc">Change the background per section, or the whole site. Each is independent &mdash; set only the ones you want.</div>
           </div>
+          <div class="panel-header-actions">
+            <button class="ph-btn" title="Collapse panel" onclick="togglePanelCollapse('panel-background')"><span class="ph-chevron">&#8963;</span></button>
+          </div>
         </div>
 
         <div style="max-width:620px;">
@@ -1072,6 +1211,9 @@
             <div class="panel-title">Profile Photos</div>
             <div class="panel-desc">Set the Hero photo (top of the page) and the About Me photo separately. Each is independent. Saved in your browser.</div>
           </div>
+          <div class="panel-header-actions">
+            <button class="ph-btn" title="Collapse panel" onclick="togglePanelCollapse('panel-profile')"><span class="ph-chevron">&#8963;</span></button>
+          </div>
         </div>
 
         <div id="profile-cards"></div>
@@ -1084,6 +1226,9 @@
           <div>
             <div class="panel-title">Publish to Web</div>
             <div class="panel-desc">Your edits are saved only in this browser. To make them appear on the public website (and for other people), publish them into a <code>content.json</code> file.</div>
+          </div>
+          <div class="panel-header-actions">
+            <button class="ph-btn" title="Collapse panel" onclick="togglePanelCollapse('panel-publish')"><span class="ph-chevron">&#8963;</span></button>
           </div>
         </div>
 
@@ -1112,6 +1257,21 @@ git push</pre>
             <input type="file" accept="application/json,.json" id="import-file" class="form-input" onchange="importContent(this)">
           </div>
         </div>
+      </div>
+
+      <!-- SECTION VISIBILITY -->
+      <div class="section-panel" id="panel-visibility">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Section Visibility</div>
+            <div class="panel-desc">Toggle which sections appear on the public portfolio site. Hidden sections are not deleted &mdash; they can be re-enabled any time.</div>
+          </div>
+          <div class="panel-header-actions">
+            <button class="ph-btn" title="Collapse panel" onclick="togglePanelCollapse('panel-visibility')"><span class="ph-chevron">&#8963;</span></button>
+          </div>
+        </div>
+        <div style="max-width:560px;" id="vis-rows"></div>
+        <div class="form-hint" style="margin-top:1rem;">Changes are saved immediately. Re-publish (Publish to Web) to make them live for everyone.</div>
       </div>
 
     </main>
@@ -1163,7 +1323,8 @@ git push</pre>
       competitions: 'cms_competitions',
       certificates: 'cms_certificates',
       portfolio:    'cms_portfolio',
-      skills:       'cms_skills'
+      skills:       'cms_skills',
+      soft_skills:  'cms_soft_skills'
     };
 
     const LABELS = {
@@ -1171,15 +1332,17 @@ git push</pre>
       competitions: 'Competition',
       certificates: 'Certificate',
       portfolio:    'Portfolio Item',
-      skills:       'Skill'
+      skills:       'Skill',
+      soft_skills:  'Soft Skill'
     };
 
     const EMPTY_STATES = {
-      experience:   ['&#128198;', 'No experience yet',   'Click "+ Add Experience" to add a job.'],
-      competitions: ['&#127942;', 'No competitions yet',  'Click "+ Add Competition" to add one.'],
-      certificates: ['&#127891;', 'No certificates yet',  'Click "+ Add Certificate" to add one.'],
+      experience:   ['&#128198;', 'No experience yet',    'Click "+ Add Experience" to add a job.'],
+      competitions: ['&#127942;', 'No competitions yet',   'Click "+ Add Competition" to add one.'],
+      certificates: ['&#127891;', 'No certificates yet',   'Click "+ Add Certificate" to add one.'],
       portfolio:    ['&#128196;', 'No portfolio items yet','Click "+ Add Item" to add articles and projects'],
-      skills:       ['&#129504;', 'No skills yet',        'Click "+ Add Skill" to add one.']
+      skills:       ['&#129504;', 'No skills yet',         'Click "+ Add Skill" to add one.'],
+      soft_skills:  ['&#129504;', 'No soft skills yet',    'Click "+ Add Soft Skill" to add one.']
     };
 
     /* ─────────────────────────────────────────────────
@@ -1235,6 +1398,15 @@ git push</pre>
         { id: '__hc_sk_4', icon: '🎯', name: 'Digital Marketing Strategy',            description: 'Planning and executing digital campaigns with a focus on audience targeting, content relevance, and measurable results.' },
         { id: '__hc_sk_5', icon: '📈', name: 'Competitive Intelligence',              description: 'Monitoring competitor strategies and market positioning to inform smarter business decisions.' },
         { id: '__hc_sk_6', icon: '🤝', name: 'Client Relationship Management',        description: 'Building and maintaining strong client relationships through effective communication and follow-through.' }
+      ],
+      soft_skills: [
+        { id: '__hc_ss_1', name: 'Leadership',       cluster: 'People Skills', level: 85 },
+        { id: '__hc_ss_2', name: 'Communication',    cluster: 'People Skills', level: 90 },
+        { id: '__hc_ss_3', name: 'Teamwork',          cluster: 'People Skills', level: 88 },
+        { id: '__hc_ss_4', name: 'Creative Thinking', cluster: 'Creative',     level: 80 },
+        { id: '__hc_ss_5', name: 'Problem Solving',   cluster: 'Creative',     level: 78 },
+        { id: '__hc_ss_6', name: 'Adaptability',      cluster: 'Personal',     level: 85 },
+        { id: '__hc_ss_7', name: 'Time Management',   cluster: 'Personal',     level: 82 }
       ]
     };
 
@@ -1244,9 +1416,11 @@ git push</pre>
       // Seed skills separately so existing users (already flagged v1) also get defaults
       const skExisting = getData('skills');
       if (!skExisting || !skExisting.length) setData('skills', SEED_DATA.skills);
+      const ssExisting = getData('soft_skills');
+      if (!ssExisting || !ssExisting.length) setData('soft_skills', SEED_DATA.soft_skills);
 
       if (localStorage.getItem(SEED_FLAG)) return;
-      ['experience', 'competitions', 'certificates', 'portfolio', 'skills'].forEach(sec => {
+      ['experience', 'competitions', 'certificates', 'portfolio', 'skills', 'soft_skills'].forEach(sec => {
         const existing = getData(sec);
         const seeds    = SEED_DATA[sec] || [];
         const haveIds  = new Set(existing.map(x => x.id));
@@ -1331,6 +1505,7 @@ git push</pre>
     function initDashboard() {
       seedBuiltins();
       renderAll();
+      refreshVisButtons();
     }
 
     function renderAll() {
@@ -1342,12 +1517,15 @@ git push</pre>
       document.querySelectorAll('.section-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
       document.getElementById('panel-' + sec).classList.add('active');
-      document.querySelector(`.nav-item[data-section="${sec}"]`).classList.add('active');
-      if (sec === 'background') renderBgPanel();
-      if (sec === 'theme')      renderThemePanel();
-      if (sec === 'profile')    renderProfilePanel();
-      if (sec === 'skills')     renderSection('skills');
-      if (sec === 'publish')    renderPublishStats();
+      const navEl = document.querySelector(`.nav-item[data-section="${sec}"]`);
+      if (navEl) navEl.classList.add('active');
+      if (sec === 'background')  renderBgPanel();
+      if (sec === 'theme')       renderThemePanel();
+      if (sec === 'profile')     renderProfilePanel();
+      if (sec === 'skills')      { renderSection('skills'); renderSection('soft_skills'); refreshVisButtons(); }
+      if (sec === 'publish')     renderPublishStats();
+      if (sec === 'visibility')  renderVisibilityPanel();
+      if (['experience','competitions','certificates','portfolio'].includes(sec)) refreshVisButtons();
     }
 
     /* ═══════════════════════════════════════════════════
@@ -1370,11 +1548,12 @@ git push</pre>
       const cnt = sec => { try { return (JSON.parse(localStorage.getItem(sec) || '[]') || []).length; } catch (e) { return 0; } };
       const has = k => !!localStorage.getItem(k);
       const parts = [];
-      parts.push(cnt('cms_experience')   + ' experience');
-      parts.push(cnt('cms_competitions') + ' competitions');
-      parts.push(cnt('cms_certificates') + ' certificates');
-      parts.push(cnt('cms_skills')       + ' skills');
-      parts.push(cnt('cms_portfolio')    + ' portfolio');
+      parts.push(cnt('cms_experience')    + ' experience');
+      parts.push(cnt('cms_competitions')  + ' competitions');
+      parts.push(cnt('cms_certificates')  + ' certificates');
+      parts.push(cnt('cms_skills')        + ' skills');
+      parts.push(cnt('cms_soft_skills')   + ' soft skills');
+      parts.push(cnt('cms_portfolio')     + ' portfolio');
       const extras = [];
       if (has('cms_profile_photo')) extras.push('hero photo');
       if (has('cms_about_photo'))   extras.push('about photo');
@@ -1481,6 +1660,10 @@ git push</pre>
         }
         return `<div class="item-thumb-inner" style="font-size:1.5rem;">${item.icon || '🔧'}</div>`;
       }
+      if (sec === 'soft_skills') {
+        const lvl = Math.max(10, Math.min(100, parseInt(item.level) || 70));
+        return `<div class="item-thumb-inner" style="font-size:0.75rem;font-weight:700;color:var(--accent2);">${lvl}%</div>`;
+      }
       if (item.image) {
         return `<img src="${item.image}" alt="">`;
       }
@@ -1526,6 +1709,12 @@ git push</pre>
             badge: ''
           };
         }
+        case 'soft_skills':
+          return {
+            name:  item.name || 'Untitled',
+            meta:  [(item.cluster || 'No cluster'), `Level: ${item.level || 0}%`].join(' · '),
+            badge: ''
+          };
         default:
           return { name: 'Item', meta: '', badge: '' };
       }
@@ -1558,6 +1747,7 @@ git push</pre>
       if (sec === 'competitions') initTagInput();
       if (sec === 'experience')   initWorksEditor(item);
       if (sec === 'skills')       initSkillImages(item);
+      // soft_skills has no extra init needed
     }
 
     function closeModal() {
@@ -1577,6 +1767,7 @@ git push</pre>
         case 'certificates': return formCertificates(item);
         case 'portfolio':    return formPortfolio(item);
         case 'skills':       return formSkills(item);
+        case 'soft_skills':  return formSoftSkill(item);
         default: return '';
       }
     }
@@ -2422,6 +2613,7 @@ git push</pre>
         case 'certificates': item = collectCertificates(); break;
         case 'portfolio':    item = collectPortfolio();    break;
         case 'skills':       item = collectSkills();       break;
+        case 'soft_skills':  item = collectSoftSkill();   break;
         default: return;
       }
       if (!item) return;
@@ -2595,6 +2787,42 @@ git push</pre>
       return { icon: icon || '🔧', name, description, images: collectSkillImages() };
     }
 
+    /* ── SOFT SKILL form & collect ── */
+    function formSoftSkill(item) {
+      const level = item.level !== undefined ? item.level : 75;
+      return `
+        <div class="form-group">
+          <label class="form-label">Skill Name <span class="req">*</span></label>
+          <input id="ss-name" class="form-input" type="text"
+                 value="${esc(item.name || '')}"
+                 placeholder="e.g. Leadership, Communication, Adaptability">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cluster (Group) <span class="req">*</span></label>
+          <input id="ss-cluster" class="form-input" type="text"
+                 value="${esc(item.cluster || '')}"
+                 placeholder="e.g. People Skills, Creative, Personal">
+          <div class="form-hint">Nodes in the same cluster are grouped together and connected by lines.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Proficiency Level: <span id="ss-level-display" style="color:var(--accent2);font-weight:700;">${level}%</span></label>
+          <input id="ss-level" class="form-input" type="range" min="10" max="100" value="${level}"
+                 style="padding:0.3rem 0;cursor:pointer;"
+                 oninput="document.getElementById('ss-level-display').textContent=this.value+'%'">
+          <div class="form-hint">Controls the node size on the network graph — higher = larger node.</div>
+        </div>`;
+    }
+
+    function collectSoftSkill() {
+      const name    = fval('ss-name');
+      const cluster = fval('ss-cluster');
+      if (!name || !cluster) {
+        showToast('Please fill in name and cluster', 'error'); return null;
+      }
+      const level = parseInt(document.getElementById('ss-level')?.value || '75', 10);
+      return { name, cluster, level };
+    }
+
     function fval(id) {
       const el = document.getElementById(id);
       return el ? el.value.trim() : '';
@@ -2649,6 +2877,90 @@ git push</pre>
         t.style.opacity = '0';
         setTimeout(() => t.remove(), 320);
       }, 2800);
+    }
+
+    /* ═══════════════════════════════════════════════════
+       PANEL COLLAPSE
+    ═══════════════════════════════════════════════════ */
+    function togglePanelCollapse(panelId) {
+      const panel = document.getElementById(panelId);
+      if (panel) panel.classList.toggle('panel-collapsed');
+    }
+
+    /* ═══════════════════════════════════════════════════
+       SECTION VISIBILITY
+    ═══════════════════════════════════════════════════ */
+    const VIS_SECTIONS = [
+      { key: 'about',        label: 'About Me',              meta: 'The "Who am I" section with your profile photo' },
+      { key: 'skills',       label: 'Hard Skills',           meta: 'Skills & Competencies cards grid' },
+      { key: 'soft_skills',  label: 'Soft Skills (Network)', meta: 'The network graph visualization' },
+      { key: 'experience',   label: 'Work Experience',       meta: 'Timeline of your jobs' },
+      { key: 'projects',     label: 'Portfolio / Projects',  meta: 'Competition & portfolio items' },
+      { key: 'certificates', label: 'Certificates',          meta: 'Your certifications' },
+      { key: 'education',    label: 'Education',             meta: 'Academic background' },
+      { key: 'contact',      label: 'Contact',               meta: 'Contact form / links' }
+    ];
+
+    function getSectionVis() {
+      try { return JSON.parse(localStorage.getItem('cms_section_visibility') || '{}'); }
+      catch(e) { return {}; }
+    }
+
+    function setSectionVis(vis) {
+      localStorage.setItem('cms_section_visibility', JSON.stringify(vis));
+    }
+
+    function toggleSectionVis(key) {
+      const vis = getSectionVis();
+      vis[key] = vis[key] === false ? true : false;
+      setSectionVis(vis);
+      refreshVisButtons();
+      renderVisibilityPanel();
+      showToast((vis[key] === false ? 'Hidden' : 'Visible') + ': ' + key.replace('_', ' '), 'success');
+    }
+
+    function refreshVisButtons() {
+      const vis = getSectionVis();
+      document.querySelectorAll('.vis-btn[id^="vis-btn-"]').forEach(btn => {
+        const key = btn.id.replace('vis-btn-', '');
+        const isOff = vis[key] === false;
+        btn.classList.toggle('vis-on', !isOff);
+        btn.classList.toggle('vis-off', isOff);
+        btn.title = (isOff ? 'Hidden on site — click to show' : 'Visible on site — click to hide') + ' (' + key.replace('_', ' ') + ')';
+      });
+    }
+
+    function renderVisibilityPanel() {
+      const el = document.getElementById('vis-rows');
+      if (!el) return;
+      const vis = getSectionVis();
+      el.innerHTML = VIS_SECTIONS.map(s => {
+        const isOn = vis[s.key] !== false;
+        return `<div class="vis-row">
+          <div>
+            <div class="vis-label">${esc(s.label)}</div>
+            <div class="vis-meta">${esc(s.meta)}</div>
+          </div>
+          <label class="vis-toggle" title="Toggle visibility">
+            <span class="vis-toggle-text">${isOn ? 'Visible' : 'Hidden'}</span>
+            <div class="vis-switch ${isOn ? 'on' : ''}" onclick="toggleSectionVis('${s.key}')"></div>
+          </label>
+        </div>`;
+      }).join('');
+    }
+
+    /* ═══════════════════════════════════════════════════
+       SKILLS TAB SWITCH
+    ═══════════════════════════════════════════════════ */
+    let skillsTab = 'hard';
+
+    function switchSkillsTab(tab) {
+      skillsTab = tab;
+      document.getElementById('sk-tab-hard').classList.toggle('active', tab === 'hard');
+      document.getElementById('sk-tab-soft').classList.toggle('active', tab === 'soft');
+      document.getElementById('skbtab-hard').classList.toggle('active', tab === 'hard');
+      document.getElementById('skbtab-soft').classList.toggle('active', tab === 'soft');
+      if (tab === 'soft') renderSection('soft_skills');
     }
 
     /* ═══════════════════════════════════════════════════
