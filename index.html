@@ -517,11 +517,93 @@
       z-index: 0;
     }
     #soft-skills > * { position: relative; z-index: 1; }
-    .sg-wrap { max-width: 960px; margin: 0 auto; }
+    .sg-wrap { max-width: 1200px; margin: 0 auto; }
     .sg-graph { width: 100%; height: auto; display: block; overflow: visible; }
-    .sg-node { cursor: default; }
-    @keyframes sg-breathe { 0%,100%{opacity:.85} 50%{opacity:1} }
-    .sg-main { animation: sg-breathe 3.5s ease-in-out infinite; }
+    .sg-node { cursor: pointer; }
+    @keyframes sg-breathe { 0%,100%{opacity:.9} 50%{opacity:1} }
+    .sg-main { animation: sg-breathe 3.6s ease-in-out infinite; }
+    /* Scenario Spotlight: only the selected scenario's skills stay lit */
+    .sg-el { transition: opacity .25s ease; }
+    .sg-node { transition: opacity .25s ease; }
+    .sg-node.sg-dim { opacity: .2; }
+    .sg-chip { transition: opacity .25s ease; }
+    .sg-chip.sg-chip-off { opacity: .5; }
+    .sg-chip-rect { transition: stroke-opacity .2s ease, stroke-width .2s ease; }
+    .sg-chip-text { transition: fill-opacity .2s ease; }
+    .sg-chip-on .sg-chip-rect { stroke: var(--accent); stroke-opacity: .95; stroke-width: 2.2; }
+    .sg-chip-on .sg-chip-text { fill-opacity: 1; }
+    /* Legend explaining node status + size */
+    .sg-legend {
+      display: flex; justify-content: center; flex-wrap: wrap;
+      gap: 0.8rem 1.6rem; margin: 1.6rem auto 0; max-width: 900px;
+    }
+    .sg-lg { display: flex; align-items: center; gap: 0.5rem; font-size: 0.8rem; font-weight: 500; color: rgba(255,255,255,0.72); }
+    .sg-lg-dot { width: 15px; height: 15px; border-radius: 50%; flex-shrink: 0; position: relative; background: rgba(255,255,255,0.6); }
+    .sg-lg-strength { background: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,0.22); }
+    .sg-lg-strength::after { content: '★'; position: absolute; top: -10px; right: -8px; font-size: 10px; color: #fff; }
+    .sg-lg-dev { background: rgba(255,255,255,0.55); }
+    .sg-lg-growth { background: transparent; border: 1.6px dashed rgba(255,255,255,0.75); }
+    .sg-legend-note { text-align: center; font-size: 0.74rem; color: rgba(255,255,255,0.4); margin: 0.7rem 0 0; }
+
+    /* Evidence panel — the real proof behind the selected scenario */
+    .sg-detail {
+      max-width: 720px; margin: 1.3rem auto 0; text-align: center; min-height: 58px;
+      background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 14px; padding: 1rem 1.4rem;
+    }
+    .sg-detail-label { font-size: 0.72rem; font-weight: 800; letter-spacing: 0.12em; color: var(--accent); margin-bottom: 0.45rem; }
+    .sg-detail-text { font-size: 0.9rem; color: rgba(255,255,255,0.82); line-height: 1.55; }
+    .sg-detail-empty { color: rgba(255,255,255,0.4); font-style: italic; }
+    .sg-detail-link {
+      display: inline-block; margin-top: 0.75rem; font-size: 0.82rem; font-weight: 700;
+      color: var(--accent); text-decoration: none; border-bottom: 1px solid currentColor; padding-bottom: 1px;
+    }
+    .sg-mdetail { font-size: 0.82rem; color: rgba(255,255,255,0.78); line-height: 1.5; margin-top: 0.7rem; padding-top: 0.7rem; border-top: 1px solid rgba(255,255,255,0.08); }
+    .sg-mlink { display: inline-block; margin-top: 0.55rem; font-size: 0.8rem; font-weight: 700; color: var(--accent); text-decoration: none; border-bottom: 1px solid currentColor; }
+    @media (max-width: 640px) { .sg-detail { display: none; } }
+
+    /* Mobile fallback list (SVG is unreadable when scaled to a phone) */
+    .sg-mobile { display: none; }
+    .sg-mbadge {
+      font-size: 0.6rem; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase;
+      padding: 0.12rem 0.45rem; border-radius: 20px; flex-shrink: 0; white-space: nowrap;
+    }
+    .sg-mb-strength { background: rgba(255,255,255,0.14); color: #fff; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.35); }
+    .sg-mb-developing { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.7); }
+    .sg-mb-growth { background: transparent; color: rgba(255,255,255,0.7); box-shadow: inset 0 0 0 1px rgba(255,255,255,0.4); border-style: dashed; }
+    .sg-mcard {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 14px;
+      padding: 0.9rem 1rem;
+      margin-bottom: 0.85rem;
+    }
+    .sg-mrow { display: flex; align-items: center; gap: 0.6rem; }
+    .sg-mdot { width: 12px; height: 12px; border-radius: 50%; flex-shrink: 0; }
+    .sg-mname { flex: 1; font-size: 0.9rem; font-weight: 600; color: #fff; line-height: 1.3; }
+    .sg-mpct { font-size: 0.82rem; font-weight: 700; flex-shrink: 0; }
+    .sg-mlabel {
+      font-size: 0.64rem; font-weight: 700; letter-spacing: 0.09em;
+      color: rgba(255,255,255,0.55); text-align: center; padding: 0.45rem 0 0.35rem;
+    }
+    /* Mobile scenario cards (Spotlight): each scenario lists its skills as chips */
+    .sg-mlabel-top {
+      font-size: 0.82rem; font-weight: 800; letter-spacing: 0.06em; color: #fff;
+      padding: 0 0 0.55rem; margin-bottom: 0.4rem; border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+    .sg-mgroup { margin-top: 0.6rem; }
+    .sg-mgroup-h { font-size: 0.6rem; font-weight: 800; letter-spacing: 0.1em; margin-bottom: 0.4rem; opacity: 0.85; }
+    .sg-mchip {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      font-size: 0.78rem; color: #fff; background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.15); border-radius: 20px;
+      padding: 0.22rem 0.6rem; margin: 0 0.35rem 0.4rem 0;
+    }
+    .sg-mchip .sg-mdot { width: 9px; height: 9px; }
+    @media (max-width: 640px) {
+      .sg-graph { display: none; }
+      .sg-mobile { display: block; max-width: 430px; margin: 0 auto; }
+    }
     /* Section visibility — toggled from admin via cms_section_visibility */
     .vis-hidden { display: none !important; }
 
@@ -1461,14 +1543,22 @@
     </div>
   </section>
 
-  <!-- SOFT SKILLS NETWORK GRAPH -->
+  <!-- SKILLS BRIDGE GRAPH -->
   <section id="soft-skills">
-    <p class="section-label">How I work with others</p>
-    <h2 class="section-title">Soft Skills</h2>
+    <p class="section-label">What makes me effective</p>
+    <h2 class="section-title">Skills in Action</h2>
     <div class="divider"></div>
     <div class="sg-wrap">
-      <svg id="sg-graph" viewBox="0 0 900 520" xmlns="http://www.w3.org/2000/svg"
-           class="sg-graph" aria-label="Soft Skills Network"></svg>
+      <svg id="sg-graph" viewBox="0 0 1200 720" xmlns="http://www.w3.org/2000/svg"
+           class="sg-graph" aria-label="Skills in Action"></svg>
+      <div id="sg-detail" class="sg-detail"></div>
+      <div id="sg-mobile" class="sg-mobile"></div>
+      <div class="sg-legend">
+        <span class="sg-lg"><span class="sg-lg-dot sg-lg-strength"></span>Strength — what I'm strong at</span>
+        <span class="sg-lg"><span class="sg-lg-dot sg-lg-dev"></span>Developing — actively improving</span>
+        <span class="sg-lg"><span class="sg-lg-dot sg-lg-growth"></span>Growth goal — want to develop</span>
+      </div>
+      <p class="sg-legend-note">Circle size reflects current proficiency level</p>
     </div>
   </section>
 
@@ -1738,7 +1828,7 @@
        localStorage so it can be edited from admin.html. Keep in sync
        with SEED_DATA in admin.html. ── */
     var SEED_FLAG = 'cms_seeded_v1';
-    var LS = { experience:'cms_experience', competitions:'cms_competitions', certificates:'cms_certificates', portfolio:'cms_portfolio', skills:'cms_skills', soft_skills:'cms_soft_skills' };
+    var LS = { experience:'cms_experience', competitions:'cms_competitions', certificates:'cms_certificates', portfolio:'cms_portfolio', skills:'cms_skills', soft_skills:'cms_soft_skills', connections:'cms_skill_connections' };
     var SEED_DATA = {
       experience: [
         {
@@ -1780,21 +1870,41 @@
       ],
       portfolio: [],
       skills: [
-        { id: '__hc_sk_1', icon: '🔍', name: 'Social Listening & Market Research',    description: 'Using Social Listening tools to track trends, monitor brand sentiment, and surface consumer insights from real-time data.' },
-        { id: '__hc_sk_2', icon: '📊', name: 'Data Analysis & Consumer Insights',     description: 'Translating raw data into actionable business insights that inform content strategy and marketing decisions.' },
-        { id: '__hc_sk_3', icon: '💰', name: 'Business Development & Growth Strategy', description: 'Identifying market opportunities and building strategies that drive sustainable business growth.' },
-        { id: '__hc_sk_4', icon: '🎯', name: 'Digital Marketing Strategy',             description: 'Planning and executing digital campaigns with a focus on audience targeting, content relevance, and measurable results.' },
-        { id: '__hc_sk_5', icon: '📈', name: 'Competitive Intelligence',               description: 'Monitoring competitor strategies and market positioning to inform smarter business decisions.' },
-        { id: '__hc_sk_6', icon: '🤝', name: 'Client Relationship Management',         description: 'Building and maintaining strong client relationships through effective communication and follow-through.' }
+        { id: '__hc_sk_1', icon: '🔍', name: 'Social Listening & Market Research',    level: 92, status: 'strength',   description: 'Using Social Listening tools to track trends, monitor brand sentiment, and surface consumer insights from real-time data.' },
+        { id: '__hc_sk_2', icon: '📊', name: 'Data Analysis & Consumer Insights',     level: 86, status: 'strength',   description: 'Translating raw data into actionable business insights that inform content strategy and marketing decisions.' },
+        { id: '__hc_sk_3', icon: '💰', name: 'Business Development & Growth Strategy', level: 70, status: 'developing', description: 'Identifying market opportunities and building strategies that drive sustainable business growth.' },
+        { id: '__hc_sk_4', icon: '🎯', name: 'Digital Marketing Strategy',             level: 74, status: 'developing', description: 'Planning and executing digital campaigns with a focus on audience targeting, content relevance, and measurable results.' },
+        { id: '__hc_sk_5', icon: '📈', name: 'Competitive Intelligence',               level: 66, status: 'developing', description: 'Monitoring competitor strategies and market positioning to inform smarter business decisions.' },
+        { id: '__hc_sk_6', icon: '🤝', name: 'Client Relationship Management',         level: 55, status: 'growth',     description: 'Building and maintaining strong client relationships through effective communication and follow-through.' }
       ],
       soft_skills: [
-        { id: '__hc_ss_1', name: 'Leadership',        cluster: 'People Skills', level: 85 },
-        { id: '__hc_ss_2', name: 'Communication',     cluster: 'People Skills', level: 90 },
-        { id: '__hc_ss_3', name: 'Teamwork',           cluster: 'People Skills', level: 88 },
-        { id: '__hc_ss_4', name: 'Creative Thinking',  cluster: 'Creative',     level: 80 },
-        { id: '__hc_ss_5', name: 'Problem Solving',    cluster: 'Creative',     level: 78 },
-        { id: '__hc_ss_6', name: 'Adaptability',       cluster: 'Personal',     level: 85 },
-        { id: '__hc_ss_7', name: 'Time Management',    cluster: 'Personal',     level: 82 }
+        { id: '__hc_ss_1', name: 'Leadership',        cluster: 'People Skills', level: 72, status: 'developing' },
+        { id: '__hc_ss_2', name: 'Communication',     cluster: 'People Skills', level: 90, status: 'strength' },
+        { id: '__hc_ss_3', name: 'Teamwork',           cluster: 'People Skills', level: 85, status: 'strength' },
+        { id: '__hc_ss_4', name: 'Creative Thinking',  cluster: 'Creative',     level: 68, status: 'developing' },
+        { id: '__hc_ss_5', name: 'Problem Solving',    cluster: 'Creative',     level: 65, status: 'developing' },
+        { id: '__hc_ss_6', name: 'Adaptability',       cluster: 'Personal',     level: 75, status: 'developing' },
+        { id: '__hc_ss_7', name: 'Time Management',    cluster: 'Personal',     level: 58, status: 'growth' }
+      ],
+      connections: [
+        { id: '__hc_cn_1', label: 'Research Reports',    hardIds: ['__hc_sk_1', '__hc_sk_2'], softIds: ['__hc_ss_2'],
+          detail: 'Ran a 6-month social listening study on the TCG market (Pokémon & One Piece) — analyzed 2,734 mentions and published the findings on EverydayMarketing.co.',
+          link: 'https://www.facebook.com/share/p/17yLR7gyPh/' },
+        { id: '__hc_cn_2', label: 'Strategic Planning',  hardIds: ['__hc_sk_2', '__hc_sk_3'], softIds: ['__hc_ss_4', '__hc_ss_5'],
+          detail: 'Built a market-development strategy for the Makro MITR NEW GEN challenge, applying data and business thinking at a national level.',
+          link: '' },
+        { id: '__hc_cn_3', label: 'Business Pitching',   hardIds: ['__hc_sk_3', '__hc_sk_4'], softIds: ['__hc_ss_1', '__hc_ss_2'],
+          detail: 'Pitched a research-driven go-to-market plan at Research to Market — finished in the Top 20 teams out of all university participants.',
+          link: '' },
+        { id: '__hc_cn_4', label: 'Campaign Execution',  hardIds: ['__hc_sk_4', '__hc_sk_5'], softIds: ['__hc_ss_5', '__hc_ss_6', '__hc_ss_3'],
+          detail: 'Competed in the MTEX Young Talent Bootcamp — a national MarTech hackathon (100,000 THB prize pool) — turning marketing tech into a working growth plan under time pressure.',
+          link: '' },
+        { id: '__hc_cn_5', label: 'Market Response',     hardIds: ['__hc_sk_5', '__hc_sk_1'], softIds: ['__hc_ss_6'],
+          detail: 'Built business and technology solutions under tight time constraints at the Origin X KKU Hackathon.',
+          link: '' },
+        { id: '__hc_cn_6', label: 'Client Meetings',     hardIds: ['__hc_sk_6'],              softIds: ['__hc_ss_2', '__hc_ss_3'],
+          detail: 'As a content creator at EverydayMarketing.co, translated social-listening insights into practical articles other businesses can learn from.',
+          link: '' }
       ]
     };
 
@@ -1804,6 +1914,75 @@
       if (!sk || !sk.length) setData('cms_skills', SEED_DATA.skills);
       var ss = getData('cms_soft_skills');
       if (!ss || !ss.length) setData('cms_soft_skills', SEED_DATA.soft_skills);
+      var cn = getData('cms_skill_connections');
+      if (!cn || !cn.length) {
+        setData('cms_skill_connections', SEED_DATA.connections);
+      } else if (!localStorage.getItem('cms_conn_pairs_v1')) {
+        // One scenario = one Hard↔Soft pair. Refresh built-in connections to the
+        // clean defaults; collapse any custom multi-link items to a single pair.
+        var builtinIds = SEED_DATA.connections.map(function(s) { return s.id; });
+        var custom = cn.filter(function(c) { return builtinIds.indexOf(c.id) === -1; })
+          .map(function(c) {
+            return { id: c.id, label: c.label,
+                     hardId: c.hardId || (c.hardIds && c.hardIds[0]) || '',
+                     softId: c.softId || (c.softIds && c.softIds[0]) || '' };
+          });
+        setData('cms_skill_connections', SEED_DATA.connections.concat(custom));
+      }
+      localStorage.setItem('cms_conn_pairs_v1', '1');
+
+      // A scenario can pull in MANY hard + soft skills (arrays). Refresh built-in
+      // connections to the multi-skill defaults; upgrade any custom single pairs.
+      if (!localStorage.getItem('cms_conn_multi_v1')) {
+        var cnM = getData('cms_skill_connections') || [];
+        if (cnM.length) {
+          var bIds = SEED_DATA.connections.map(function(s) { return s.id; });
+          var customM = cnM.filter(function(c) { return bIds.indexOf(c.id) === -1; })
+            .map(function(c) {
+              return { id: c.id, label: c.label,
+                       hardIds: c.hardIds || (c.hardId ? [c.hardId] : []),
+                       softIds: c.softIds || (c.softId ? [c.softId] : []) };
+            });
+          setData('cms_skill_connections', SEED_DATA.connections.concat(customM));
+        }
+        localStorage.setItem('cms_conn_multi_v1', '1');
+      }
+
+      // Backfill evidence (detail + link) onto built-in scenarios saved before
+      // these fields existed
+      if (!localStorage.getItem('cms_conn_evidence_v1')) {
+        var cnE = getData('cms_skill_connections') || [];
+        var seedById = {};
+        SEED_DATA.connections.forEach(function(s) { seedById[s.id] = s; });
+        var changedE = false;
+        cnE.forEach(function(c) {
+          var seed = seedById[c.id];
+          if (!seed) return;
+          if (c.detail == null && seed.detail) { c.detail = seed.detail; changedE = true; }
+          if (c.link == null && seed.link) { c.link = seed.link; changedE = true; }
+        });
+        if (changedE) setData('cms_skill_connections', cnE);
+        localStorage.setItem('cms_conn_evidence_v1', '1');
+      }
+
+      // Backfill status (+ level) onto built-in skills saved before these
+      // fields existed, so the graph shows the intended strength/growth mix
+      if (!localStorage.getItem('cms_status_v1')) {
+        ['skills', 'soft_skills'].forEach(function(sec) {
+          var arr = getData(LS[sec]) || [];
+          var seedById = {};
+          (SEED_DATA[sec] || []).forEach(function(s) { seedById[s.id] = s; });
+          var changed = false;
+          arr.forEach(function(it) {
+            var seed = seedById[it.id];
+            if (!seed) return;
+            if (it.status == null) { it.status = seed.status; changed = true; }
+            if (it.level == null) { it.level = seed.level; changed = true; }
+          });
+          if (changed) setData(LS[sec], arr);
+        });
+        localStorage.setItem('cms_status_v1', '1');
+      }
 
       if (localStorage.getItem(SEED_FLAG)) return;
       Object.keys(LS).forEach(function(sec) {
@@ -2071,188 +2250,285 @@
       }).join('');
     }
 
-    function sgClusterCenters(n, W, H) {
-      if (n === 1) return [{x:W/2, y:H/2}];
-      if (n === 2) return [{x:W*0.28,y:H/2},{x:W*0.72,y:H/2}];
-      if (n === 3) return [{x:W*0.2,y:H*0.38},{x:W*0.8,y:H*0.38},{x:W*0.5,y:H*0.70}];
-      var cx=W/2,cy=H/2,rx=W*0.33,ry=H*0.35;
-      return Array.from({length:n},function(_,i){
-        var a=(2*Math.PI*i/n)-Math.PI/2;
-        return {x:cx+rx*Math.cos(a),y:cy+ry*Math.sin(a)};
-      });
-    }
-
-    function renderSoftSkillsGraph() {
+    function renderSkillBridgeGraph() {
       var svg = document.getElementById('sg-graph');
+      var mob = document.getElementById('sg-mobile');
       if (!svg) return;
       svg.innerHTML = '';
-      var items = getData('cms_soft_skills') || [];
-      if (!items.length) return;
+      if (mob) mob.innerHTML = '';
 
-      var W=900, H=520;
-      var clusterMap={}, clusterOrder=[];
-      items.forEach(function(s){
-        var c=(s.cluster||'General').trim();
-        if(!clusterMap[c]){clusterMap[c]=[];clusterOrder.push(c);}
-        clusterMap[c].push(s);
-      });
-      var N=clusterOrder.length;
+      var hardItems = getData('cms_skills') || [];
+      var softItems = getData('cms_soft_skills') || [];
+      var connections = getData('cms_skill_connections') || [];
+      if (!hardItems.length && !softItems.length) return;
 
-      var st=getComputedStyle(document.documentElement);
-      var accent=(st.getPropertyValue('--accent')||'').trim()||'#73e0e7';
-      var COLORS=[accent,'#a78bfa','#34d399','#fb7185','#fbbf24','#38bdf8'];
-      var centers=sgClusterCenters(N,W,H);
+      var NS = 'http://www.w3.org/2000/svg';
+      var W = 1200, H = 720;
+      var LX = 250, RX = 950, MX = 600;   // hard column · scenario chips · soft column
+      var yTop = 122, yBot = 645;
 
-      var nodePos={};
-      clusterOrder.forEach(function(cn,ci){
-        var center=centers[ci];
-        var nodes=clusterMap[cn];
-        var M=nodes.length;
-        nodes.forEach(function(node,ni){
-          var angle=(2*Math.PI*ni/M)-Math.PI/2;
-          var r=M===1?0:Math.min(55+M*12,100);
-          nodePos[node.id]={
-            x:center.x+(M>1?r*Math.cos(angle):0),
-            y:center.y+(M>1?r*Math.sin(angle):0),
-            color:COLORS[ci%COLORS.length]
-          };
+      var st = getComputedStyle(document.documentElement);
+      var accent = (st.getPropertyValue('--accent') || '').trim() || '#73e0e7';
+      var softColor = '#a78bfa';
+
+      function el(name, attrs) {
+        var e = document.createElementNS(NS, name);
+        for (var k in attrs) e.setAttribute(k, attrs[k]);
+        return e;
+      }
+
+      // Tolerant read: a scenario may hold arrays (multi) or legacy single ids
+      function cnHardIds(cn) { return cn.hardIds || (cn.hardId ? [cn.hardId] : []); }
+      function cnSoftIds(cn) { return cn.softIds || (cn.softId ? [cn.softId] : []); }
+
+      function itemLevel(item) { return Math.max(10, Math.min(100, parseInt(item.level) || 75)); }
+      var allLevels = hardItems.concat(softItems).map(itemLevel);
+      var lvlLo = Math.min.apply(null, allLevels);
+      var lvlHi = Math.max.apply(null, allLevels);
+
+      var maxN = Math.max(hardItems.length || 1, softItems.length || 1);
+      var slot = maxN <= 1 ? (yBot - yTop) : (yBot - yTop) / (maxN - 1);
+      var rMax = Math.min(34, Math.max(20, Math.floor((slot - 14) / 2)));
+      var rMin = Math.max(15, Math.round(rMax * 0.5));
+      // Absolute scale: circle size maps straight to the % (45 → smallest,
+      // 100 → largest), so a bigger circle always means a genuinely higher level
+      function levelR(item) {
+        var t = Math.max(0, Math.min(1, (itemLevel(item) - 45) / 55));
+        return rMin + t * (rMax - rMin);
+      }
+
+      function yMap(items) {
+        var m = {}, n = items.length;
+        items.forEach(function(it, i) {
+          m[it.id] = n === 1 ? (yTop + yBot) / 2 : yTop + i * (yBot - yTop) / (n - 1);
         });
-      });
+        return m;
+      }
+      var hardY = yMap(hardItems), softY = yMap(softItems);
+      var hardR = {}, softR = {};
+      hardItems.forEach(function(it) { hardR[it.id] = levelR(it); });
+      softItems.forEach(function(it) { softR[it.id] = levelR(it); });
 
-      // Cluster halos
-      clusterOrder.forEach(function(cn,ci){
-        var center=centers[ci];
-        var M=clusterMap[cn].length;
-        var r=M===1?55:Math.min(55+M*12,100)+50;
-        var color=COLORS[ci%COLORS.length];
-        var el=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
-        el.setAttribute('cx',center.x.toFixed(1));
-        el.setAttribute('cy',center.y.toFixed(1));
-        el.setAttribute('rx',(r*1.3).toFixed(1));
-        el.setAttribute('ry',r.toFixed(1));
-        el.setAttribute('fill',color);
-        el.setAttribute('fill-opacity','0.06');
-        el.setAttribute('stroke',color);
-        el.setAttribute('stroke-opacity','0.18');
-        el.setAttribute('stroke-width','1');
-        svg.appendChild(el);
-      });
+      var defs = el('defs', {});
+      var grad = el('linearGradient', { id: 'sgGrad', gradientUnits: 'userSpaceOnUse', x1: LX, y1: 0, x2: RX, y2: 0 });
+      grad.appendChild(el('stop', { offset: '0%', 'stop-color': accent }));
+      grad.appendChild(el('stop', { offset: '100%', 'stop-color': softColor }));
+      defs.appendChild(grad);
+      svg.appendChild(defs);
 
-      // Lines within clusters
-      clusterOrder.forEach(function(cn,ci){
-        var nodes=clusterMap[cn];
-        var color=COLORS[ci%COLORS.length];
-        for(var a=0;a<nodes.length;a++){
-          for(var b=a+1;b<nodes.length;b++){
-            var pa=nodePos[nodes[a].id];
-            var pb=nodePos[nodes[b].id];
-            if(!pa||!pb) continue;
-            var line=document.createElementNS('http://www.w3.org/2000/svg','line');
-            line.setAttribute('x1',pa.x.toFixed(1));
-            line.setAttribute('y1',pa.y.toFixed(1));
-            line.setAttribute('x2',pb.x.toFixed(1));
-            line.setAttribute('y2',pb.y.toFixed(1));
-            line.setAttribute('stroke',color);
-            line.setAttribute('stroke-width','1.5');
-            line.setAttribute('stroke-opacity','0.35');
-            svg.appendChild(line);
+      function header(x, title, sub, color) {
+        var t1 = el('text', { x: x, y: 34, 'text-anchor': 'middle', fill: color, 'font-size': 17, 'font-weight': 800, 'font-family': 'Poppins,sans-serif', 'letter-spacing': '0.12em' });
+        t1.textContent = title; svg.appendChild(t1);
+        var t2 = el('text', { x: x, y: 56, 'text-anchor': 'middle', fill: color, 'fill-opacity': 0.6, 'font-size': 12, 'font-weight': 500, 'font-family': 'Poppins,sans-serif' });
+        t2.textContent = sub; svg.appendChild(t2);
+      }
+      header(LX, 'HARD SKILLS', 'Gets you hired', accent);
+      header(RX, 'SOFT SKILLS', 'Drives your growth', softColor);
+      var tag = el('text', { x: MX, y: 34, 'text-anchor': 'middle', fill: '#ffffff', 'fill-opacity': 0.5, 'font-size': 13, 'font-weight': 800, 'font-family': 'Poppins,sans-serif', 'letter-spacing': '0.16em' });
+      tag.textContent = 'IN ACTION'; svg.appendChild(tag);
+      var tag2 = el('text', { x: MX, y: 53, 'text-anchor': 'middle', fill: '#ffffff', 'fill-opacity': 0.38, 'font-size': 10, 'font-weight': 500, 'font-family': 'Poppins,sans-serif' });
+      tag2.textContent = 'tap a scenario ↓'; svg.appendChild(tag2);
+
+      // Lines are redrawn each time a scenario is selected — only ONE scenario's
+      // links are ever on screen, so many-to-many never turns into a tangle
+      var linesLayer = el('g', {});
+      svg.appendChild(linesLayer);
+
+      function wrap(name, maxC) {
+        var raw = name.split(' '), words = [], hold = '';
+        raw.forEach(function(w) {
+          if (w.length <= 2) { hold = hold ? hold + ' ' + w : w; return; }
+          words.push(hold ? hold + ' ' + w : w); hold = '';
+        });
+        if (hold) { if (words.length) words[words.length - 1] += ' ' + hold; else words.push(hold); }
+        var lines = [], cur = '';
+        words.forEach(function(w) {
+          var c = cur ? cur + ' ' + w : w;
+          if (c.length > maxC && cur) { lines.push(cur); cur = w; } else cur = c;
+        });
+        if (cur) lines.push(cur);
+        return lines;
+      }
+
+      // ── Skill nodes (static; only dim/highlight on selection) ──
+      var nodeReg = {};
+      function drawNode(side, item) {
+        var isHard = side === 'hard';
+        var x = isHard ? LX : RX;
+        var y = (isHard ? hardY : softY)[item.id];
+        var r = (isHard ? hardR : softR)[item.id];
+        var color = isHard ? accent : softColor;
+        var pct = itemLevel(item);
+        var status = item.status || 'developing';
+
+        var g = el('g', { 'class': 'sg-node sg-el' });
+        if (status === 'growth') {
+          g.appendChild(el('circle', { cx: x, cy: y, r: (r + 8).toFixed(1), fill: color, 'fill-opacity': 0.05 }));
+          g.appendChild(el('circle', { cx: x, cy: y, r: r.toFixed(1), fill: color, 'fill-opacity': 0.10, stroke: color, 'stroke-opacity': 0.9, 'stroke-width': 2, 'stroke-dasharray': '5,4', 'class': 'sg-main' }));
+          var arrow = el('text', { x: x, y: y, 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: color, 'font-size': (r * 0.95).toFixed(0), 'font-weight': 700, 'font-family': 'Arial,sans-serif' });
+          arrow.textContent = '↗'; g.appendChild(arrow);
+        } else {
+          var glowR = status === 'strength' ? r + 11 : r + 8;
+          var glowOp = status === 'strength' ? 0.20 : 0.10;
+          g.appendChild(el('circle', { cx: x, cy: y, r: glowR.toFixed(1), fill: color, 'fill-opacity': glowOp }));
+          g.appendChild(el('circle', { cx: x, cy: y, r: r.toFixed(1), fill: color, 'fill-opacity': 0.9, 'class': 'sg-main' }));
+          g.appendChild(el('circle', { cx: x, cy: y, r: (r * 0.52).toFixed(1), fill: '#ffffff', 'fill-opacity': 0.12 }));
+          if (status === 'strength') {
+            g.appendChild(el('circle', { cx: x, cy: y, r: (r + 4).toFixed(1), fill: 'none', stroke: '#ffffff', 'stroke-opacity': 0.5, 'stroke-width': 1.5 }));
+            var star = el('text', { x: (x + r * 0.72).toFixed(1), y: (y - r * 0.72).toFixed(1), 'text-anchor': 'middle', 'dominant-baseline': 'central', fill: '#ffffff', 'font-size': 14, 'font-weight': 700, 'font-family': 'Arial,sans-serif' });
+            star.textContent = '★'; g.appendChild(star);
           }
         }
-      });
 
-      // Nodes
-      items.forEach(function(s){
-        var pos=nodePos[s.id];
-        if(!pos) return;
-        var level=Math.max(10,Math.min(100,parseInt(s.level)||70));
-        var nodeR=Math.round(16+(level/100)*24);
-        var color=pos.color;
-
-        var g=document.createElementNS('http://www.w3.org/2000/svg','g');
-        g.setAttribute('class','sg-node');
-
-        var glow=document.createElementNS('http://www.w3.org/2000/svg','circle');
-        glow.setAttribute('cx',pos.x.toFixed(1));
-        glow.setAttribute('cy',pos.y.toFixed(1));
-        glow.setAttribute('r',nodeR+7);
-        glow.setAttribute('fill',color);
-        glow.setAttribute('fill-opacity','0.18');
-        g.appendChild(glow);
-
-        var circle=document.createElementNS('http://www.w3.org/2000/svg','circle');
-        circle.setAttribute('cx',pos.x.toFixed(1));
-        circle.setAttribute('cy',pos.y.toFixed(1));
-        circle.setAttribute('r',nodeR);
-        circle.setAttribute('fill',color);
-        circle.setAttribute('fill-opacity','0.88');
-        circle.setAttribute('class','sg-main');
-        g.appendChild(circle);
-
-        // Name inside the circle (word-wrapped)
-        var maxC=nodeR<22?5:nodeR<28?7:nodeR<35?9:11;
-        var iFs =nodeR<22?7:nodeR<28?8:nodeR<35?9:10;
-        var words=s.name.split(' ');
-        var lines=[],cur='';
-        words.forEach(function(w){
-          var cand=cur?cur+' '+w:w;
-          if(cand.length>maxC&&cur){lines.push(cur);cur=w;}
-          else{cur=cand;}
+        var lx = isHard ? x - r - 13 : x + r + 13;
+        var anchor = isHard ? 'end' : 'start';
+        var lines = wrap(item.name, 16);
+        var nFs = 12.5, lh = nFs * 1.24;
+        var block = lines.length * lh + 14;
+        var startY = y - block / 2 + lh / 2 + 1;
+        lines.forEach(function(line, li) {
+          var t = el('text', { x: lx, y: (startY + li * lh).toFixed(1), 'text-anchor': anchor, 'dominant-baseline': 'middle', fill: '#ffffff', 'fill-opacity': 0.96, 'font-size': nFs, 'font-weight': 700, 'font-family': 'Poppins,sans-serif' });
+          t.textContent = line; g.appendChild(t);
         });
-        if(cur)lines.push(cur);
-        var lineH=iFs*1.3;
-        var totalH=(lines.length-1)*lineH;
-        lines.forEach(function(line,li){
-          var t=document.createElementNS('http://www.w3.org/2000/svg','text');
-          t.setAttribute('x',pos.x.toFixed(1));
-          t.setAttribute('y',(pos.y-totalH/2+li*lineH).toFixed(1));
-          t.setAttribute('text-anchor','middle');
-          t.setAttribute('dominant-baseline','middle');
-          t.setAttribute('fill','#000');
-          t.setAttribute('font-size',iFs);
-          t.setAttribute('font-weight','700');
-          t.setAttribute('font-family','Poppins,sans-serif');
-          t.textContent=line;
-          g.appendChild(t);
-        });
+        var pt = el('text', { x: lx, y: (startY + lines.length * lh).toFixed(1), 'text-anchor': anchor, 'dominant-baseline': 'middle', fill: color, 'font-size': 10.5, 'font-weight': 700, 'font-family': 'Poppins,sans-serif', 'letter-spacing': '0.04em' });
+        pt.textContent = pct + '%'; g.appendChild(pt);
 
         svg.appendChild(g);
+        nodeReg[item.id] = { g: g, x: x, y: y, r: r };
+      }
+      hardItems.forEach(function(it) { if (hardY[it.id] != null) drawNode('hard', it); });
+      softItems.forEach(function(it) { if (softY[it.id] != null) drawNode('soft', it); });
+
+      // ── Scenario chips (center column, selectable) ──
+      var valid = connections.filter(function(cn) {
+        if (!cn.label) return false;
+        return cnHardIds(cn).some(function(id) { return hardY[id] != null; }) ||
+               cnSoftIds(cn).some(function(id) { return softY[id] != null; });
+      });
+      var chipReg = [];
+      var nc = valid.length;
+      valid.forEach(function(cn, idx) {
+        var y = nc === 1 ? (yTop + yBot) / 2 : yTop + idx * (yBot - yTop) / (nc - 1);
+        var label = (cn.label || '').toUpperCase();
+        var fs = 12;
+        var tw = label.length * (fs * 0.62) + 30, ph = 30;
+        var g = el('g', { 'class': 'sg-chip' });
+        g.style.cursor = 'pointer';
+        var rect = el('rect', { x: (MX - tw / 2).toFixed(1), y: (y - ph / 2).toFixed(1), width: tw.toFixed(1), height: ph, rx: (ph / 2).toFixed(1), fill: '#12121f', 'fill-opacity': 0.96, stroke: '#ffffff', 'stroke-opacity': 0.16, 'stroke-width': 1.2, 'class': 'sg-chip-rect' });
+        g.appendChild(rect);
+        var t = el('text', { x: MX, y: y, 'text-anchor': 'middle', 'dominant-baseline': 'middle', fill: '#ffffff', 'fill-opacity': 0.85, 'font-size': fs, 'font-weight': 700, 'font-family': 'Poppins,sans-serif', 'letter-spacing': '0.05em', 'class': 'sg-chip-text' });
+        t.textContent = label; g.appendChild(t);
+        svg.appendChild(g);
+        chipReg.push({ cn: cn, g: g, y: y, tw: tw });
+        (function(i) {
+          g.addEventListener('mouseenter', function() { activate(i, false); });
+          g.addEventListener('click', function(e) { e.stopPropagation(); lockedIdx = i; activate(i, true); });
+        })(idx);
       });
 
-      // Cluster name labels
-      clusterOrder.forEach(function(cn,ci){
-        var center=centers[ci];
-        var M=clusterMap[cn].length;
-        var r=M===1?0:Math.min(55+M*12,100);
-        var color=COLORS[ci%COLORS.length];
-        var ly=center.y-r-22;
-        var tw=cn.length*6.5+16;
+      // ── Spotlight ──
+      var lockedIdx = 0, activeIdx = -1;
+      function drawLine(x1, y1, x2, y2) {
+        var run = (x2 - x1) * 0.45;
+        var d = 'M ' + x1.toFixed(1) + ',' + y1.toFixed(1) + ' C ' + (x1 + run).toFixed(1) + ',' + y1.toFixed(1) +
+                ' ' + (x2 - run).toFixed(1) + ',' + y2.toFixed(1) + ' ' + x2.toFixed(1) + ',' + y2.toFixed(1);
+        var p = el('path', { d: d, stroke: 'url(#sgGrad)', 'stroke-width': 2.2, fill: 'none', 'stroke-linecap': 'round', 'stroke-opacity': 0.9 });
+        linesLayer.appendChild(p);
+        return p;
+      }
+      function activate(idx, animate) {
+        activeIdx = idx;
+        while (linesLayer.firstChild) linesLayer.removeChild(linesLayer.firstChild);
+        var reg = chipReg[idx];
+        if (!reg) return;
+        var active = {}, paths = [];
+        cnHardIds(reg.cn).forEach(function(id) {
+          if (hardY[id] == null) return;
+          active[id] = 1;
+          paths.push(drawLine(nodeReg[id].x + nodeReg[id].r + 4, nodeReg[id].y, MX - reg.tw / 2 - 3, reg.y));
+        });
+        cnSoftIds(reg.cn).forEach(function(id) {
+          if (softY[id] == null) return;
+          active[id] = 1;
+          paths.push(drawLine(MX + reg.tw / 2 + 3, reg.y, nodeReg[id].x - nodeReg[id].r - 4, nodeReg[id].y));
+        });
+        if (animate) {
+          paths.forEach(function(p, i) {
+            try {
+              var len = p.getTotalLength();
+              p.style.strokeDasharray = len; p.style.strokeDashoffset = len;
+              p.style.transition = 'stroke-dashoffset 0.5s ease ' + (i * 0.04) + 's';
+              requestAnimationFrame(function() { requestAnimationFrame(function() { p.style.strokeDashoffset = '0'; }); });
+            } catch (e) {}
+          });
+        }
+        chipReg.forEach(function(c, i) {
+          c.g.classList.toggle('sg-chip-on', i === idx);
+          c.g.classList.toggle('sg-chip-off', i !== idx);
+        });
+        Object.keys(nodeReg).forEach(function(id) { nodeReg[id].g.classList.toggle('sg-dim', !active[id]); });
 
-        var pill=document.createElementNS('http://www.w3.org/2000/svg','rect');
-        pill.setAttribute('x',(center.x-tw/2).toFixed(1));
-        pill.setAttribute('y',(ly-11).toFixed(1));
-        pill.setAttribute('width',tw.toFixed(1));
-        pill.setAttribute('height','18');
-        pill.setAttribute('rx','9');
-        pill.setAttribute('fill',color);
-        pill.setAttribute('fill-opacity','0.2');
-        pill.setAttribute('stroke',color);
-        pill.setAttribute('stroke-opacity','0.4');
-        pill.setAttribute('stroke-width','1');
-        svg.appendChild(pill);
+        // Evidence panel — the real proof behind this scenario
+        var dEl = document.getElementById('sg-detail');
+        if (dEl) {
+          var cn = reg.cn;
+          var lk = cn.link ? '<a class="sg-detail-link" href="' + h(cn.link) + '" target="_blank" rel="noopener">View the work ↗</a>' : '';
+          dEl.innerHTML = '<div class="sg-detail-label">' + h((cn.label || '').toUpperCase()) + '</div>'
+            + (cn.detail ? '<div class="sg-detail-text">' + h(cn.detail) + '</div>'
+                         : '<div class="sg-detail-text sg-detail-empty">Add what you actually did here — edit this scenario in the admin.</div>')
+            + lk;
+        }
+      }
+      svg.addEventListener('mouseleave', function() { if (chipReg.length) activate(lockedIdx, false); });
 
-        var clbl=document.createElementNS('http://www.w3.org/2000/svg','text');
-        clbl.setAttribute('x',center.x.toFixed(1));
-        clbl.setAttribute('y',ly.toFixed(1));
-        clbl.setAttribute('text-anchor','middle');
-        clbl.setAttribute('dominant-baseline','middle');
-        clbl.setAttribute('fill',color);
-        clbl.setAttribute('font-size','10');
-        clbl.setAttribute('font-weight','700');
-        clbl.setAttribute('letter-spacing','0.08em');
-        clbl.setAttribute('font-family','Poppins,sans-serif');
-        clbl.textContent=cn.toUpperCase();
-        svg.appendChild(clbl);
+      // ── Reveal on scroll ──
+      var staticEls = [];
+      Object.keys(nodeReg).forEach(function(id) { staticEls.push(nodeReg[id].g); });
+      chipReg.forEach(function(c) { staticEls.push(c.g); });
+      staticEls.forEach(function(e, i) {
+        e.style.opacity = '0';
+        e.style.transition = 'opacity 0.5s ease ' + (0.12 + i * 0.02) + 's';
       });
+      function playIn() {
+        staticEls.forEach(function(e) { e.style.opacity = ''; });
+        if (chipReg.length) activate(lockedIdx, true);
+        setTimeout(function() { staticEls.forEach(function(e) { e.style.transition = ''; }); }, 2200);
+      }
+      var wrapEl = document.querySelector('.sg-wrap');
+      if ('IntersectionObserver' in window && wrapEl) {
+        var io = new IntersectionObserver(function(entries) {
+          entries.forEach(function(en) { if (en.isIntersecting) { playIn(); io.disconnect(); } });
+        }, { threshold: 0.15 });
+        io.observe(wrapEl);
+      } else { playIn(); }
+
+      // ── Mobile: one card per scenario, skills listed as chips ──
+      if (mob) {
+        var byId = {};
+        hardItems.forEach(function(x) { byId[x.id] = x; });
+        softItems.forEach(function(x) { byId[x.id] = x; });
+        function mark(s) { return s === 'strength' ? '★ ' : s === 'growth' ? '↗ ' : ''; }
+        function chip(item, color) {
+          return '<span class="sg-mchip" style="border-color:' + color + '55">'
+            + '<span class="sg-mdot" style="background:' + color + '"></span>'
+            + mark(item.status || 'developing') + h(item.name)
+            + ' <b style="color:' + color + '">' + itemLevel(item) + '%</b></span>';
+        }
+        var html = '';
+        valid.forEach(function(cn) {
+          var hs = cnHardIds(cn).map(function(id) { return byId[id]; }).filter(Boolean);
+          var ss = cnSoftIds(cn).map(function(id) { return byId[id]; }).filter(Boolean);
+          var det = cn.detail ? '<div class="sg-mdetail">' + h(cn.detail) + '</div>' : '';
+          var lnk = cn.link ? '<a class="sg-mlink" href="' + h(cn.link) + '" target="_blank" rel="noopener">View the work ↗</a>' : '';
+          html += '<div class="sg-mcard">'
+            + '<div class="sg-mlabel-top">' + h((cn.label || '').toUpperCase()) + '</div>'
+            + '<div class="sg-mgroup"><div class="sg-mgroup-h" style="color:' + accent + '">HARD SKILLS</div>' + hs.map(function(i) { return chip(i, accent); }).join('') + '</div>'
+            + '<div class="sg-mgroup"><div class="sg-mgroup-h" style="color:' + softColor + '">SOFT SKILLS</div>' + ss.map(function(i) { return chip(i, softColor); }).join('') + '</div>'
+            + det + lnk
+            + '</div>';
+        });
+        mob.innerHTML = html;
+      }
     }
 
     function applyVisibility() {
@@ -2299,7 +2575,7 @@
       renderCertificates();
       renderPortfolio();
       renderSkills();
-      renderSoftSkillsGraph();
+      renderSkillBridgeGraph();
       applyBackground(); // after renderPortfolio so the injected #portfolio section exists
       applyProfilePhoto();
       applyVisibility();

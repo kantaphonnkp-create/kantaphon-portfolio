@@ -1134,7 +1134,8 @@
         </div>
         <div class="tab-bar">
           <button class="tab-btn active" id="skbtab-hard" onclick="switchSkillsTab('hard')">&#129504; Hard Skills</button>
-          <button class="tab-btn" id="skbtab-soft" onclick="switchSkillsTab('soft')">&#129504; Soft Skills (Network)</button>
+          <button class="tab-btn" id="skbtab-soft" onclick="switchSkillsTab('soft')">&#129504; Soft Skills</button>
+          <button class="tab-btn" id="skbtab-conn" onclick="switchSkillsTab('conn')">&#128279; Connections</button>
         </div>
         <div class="tab-pane active" id="sk-tab-hard">
           <div class="panel-toolbar">
@@ -1147,6 +1148,12 @@
             <button class="btn btn-primary" onclick="openModal('soft_skills', null)">+ Add Soft Skill</button>
           </div>
           <div id="list-soft_skills" class="items-list"></div>
+        </div>
+        <div class="tab-pane" id="sk-tab-conn">
+          <div class="panel-toolbar">
+            <button class="btn btn-primary" onclick="openModal('connections', null)">+ Add Connection</button>
+          </div>
+          <div id="list-connections" class="items-list"></div>
         </div>
       </div>
 
@@ -1324,7 +1331,8 @@ git push</pre>
       certificates: 'cms_certificates',
       portfolio:    'cms_portfolio',
       skills:       'cms_skills',
-      soft_skills:  'cms_soft_skills'
+      soft_skills:  'cms_soft_skills',
+      connections:  'cms_skill_connections'
     };
 
     const LABELS = {
@@ -1333,7 +1341,8 @@ git push</pre>
       certificates: 'Certificate',
       portfolio:    'Portfolio Item',
       skills:       'Skill',
-      soft_skills:  'Soft Skill'
+      soft_skills:  'Soft Skill',
+      connections:  'Connection'
     };
 
     const EMPTY_STATES = {
@@ -1342,7 +1351,8 @@ git push</pre>
       certificates: ['&#127891;', 'No certificates yet',   'Click "+ Add Certificate" to add one.'],
       portfolio:    ['&#128196;', 'No portfolio items yet','Click "+ Add Item" to add articles and projects'],
       skills:       ['&#129504;', 'No skills yet',         'Click "+ Add Skill" to add one.'],
-      soft_skills:  ['&#129504;', 'No soft skills yet',    'Click "+ Add Soft Skill" to add one.']
+      soft_skills:  ['&#129504;', 'No soft skills yet',    'Click "+ Add Soft Skill" to add one.'],
+      connections:  ['&#128279;', 'No connections yet',    'Click "+ Add Connection" to link a Hard Skill with a Soft Skill.']
     };
 
     /* ─────────────────────────────────────────────────
@@ -1392,21 +1402,41 @@ git push</pre>
       ],
       portfolio: [],
       skills: [
-        { id: '__hc_sk_1', icon: '🔍', name: 'Social Listening & Market Research',   description: 'Using Social Listening tools to track trends, monitor brand sentiment, and surface consumer insights from real-time data.' },
-        { id: '__hc_sk_2', icon: '📊', name: 'Data Analysis & Consumer Insights',    description: 'Translating raw data into actionable business insights that inform content strategy and marketing decisions.' },
-        { id: '__hc_sk_3', icon: '💰', name: 'Business Development & Growth Strategy', description: 'Identifying market opportunities and building strategies that drive sustainable business growth.' },
-        { id: '__hc_sk_4', icon: '🎯', name: 'Digital Marketing Strategy',            description: 'Planning and executing digital campaigns with a focus on audience targeting, content relevance, and measurable results.' },
-        { id: '__hc_sk_5', icon: '📈', name: 'Competitive Intelligence',              description: 'Monitoring competitor strategies and market positioning to inform smarter business decisions.' },
-        { id: '__hc_sk_6', icon: '🤝', name: 'Client Relationship Management',        description: 'Building and maintaining strong client relationships through effective communication and follow-through.' }
+        { id: '__hc_sk_1', icon: '🔍', name: 'Social Listening & Market Research',   level: 92, status: 'strength',   description: 'Using Social Listening tools to track trends, monitor brand sentiment, and surface consumer insights from real-time data.' },
+        { id: '__hc_sk_2', icon: '📊', name: 'Data Analysis & Consumer Insights',    level: 86, status: 'strength',   description: 'Translating raw data into actionable business insights that inform content strategy and marketing decisions.' },
+        { id: '__hc_sk_3', icon: '💰', name: 'Business Development & Growth Strategy', level: 70, status: 'developing', description: 'Identifying market opportunities and building strategies that drive sustainable business growth.' },
+        { id: '__hc_sk_4', icon: '🎯', name: 'Digital Marketing Strategy',            level: 74, status: 'developing', description: 'Planning and executing digital campaigns with a focus on audience targeting, content relevance, and measurable results.' },
+        { id: '__hc_sk_5', icon: '📈', name: 'Competitive Intelligence',              level: 66, status: 'developing', description: 'Monitoring competitor strategies and market positioning to inform smarter business decisions.' },
+        { id: '__hc_sk_6', icon: '🤝', name: 'Client Relationship Management',        level: 55, status: 'growth',     description: 'Building and maintaining strong client relationships through effective communication and follow-through.' }
       ],
       soft_skills: [
-        { id: '__hc_ss_1', name: 'Leadership',       cluster: 'People Skills', level: 85 },
-        { id: '__hc_ss_2', name: 'Communication',    cluster: 'People Skills', level: 90 },
-        { id: '__hc_ss_3', name: 'Teamwork',          cluster: 'People Skills', level: 88 },
-        { id: '__hc_ss_4', name: 'Creative Thinking', cluster: 'Creative',     level: 80 },
-        { id: '__hc_ss_5', name: 'Problem Solving',   cluster: 'Creative',     level: 78 },
-        { id: '__hc_ss_6', name: 'Adaptability',      cluster: 'Personal',     level: 85 },
-        { id: '__hc_ss_7', name: 'Time Management',   cluster: 'Personal',     level: 82 }
+        { id: '__hc_ss_1', name: 'Leadership',       cluster: 'People Skills', level: 72, status: 'developing' },
+        { id: '__hc_ss_2', name: 'Communication',    cluster: 'People Skills', level: 90, status: 'strength' },
+        { id: '__hc_ss_3', name: 'Teamwork',          cluster: 'People Skills', level: 85, status: 'strength' },
+        { id: '__hc_ss_4', name: 'Creative Thinking', cluster: 'Creative',     level: 68, status: 'developing' },
+        { id: '__hc_ss_5', name: 'Problem Solving',   cluster: 'Creative',     level: 65, status: 'developing' },
+        { id: '__hc_ss_6', name: 'Adaptability',      cluster: 'Personal',     level: 75, status: 'developing' },
+        { id: '__hc_ss_7', name: 'Time Management',   cluster: 'Personal',     level: 58, status: 'growth' }
+      ],
+      connections: [
+        { id: '__hc_cn_1', label: 'Research Reports',    hardIds: ['__hc_sk_1', '__hc_sk_2'], softIds: ['__hc_ss_2'],
+          detail: 'Ran a 6-month social listening study on the TCG market (Pokémon & One Piece) — analyzed 2,734 mentions and published the findings on EverydayMarketing.co.',
+          link: 'https://www.facebook.com/share/p/17yLR7gyPh/' },
+        { id: '__hc_cn_2', label: 'Strategic Planning',  hardIds: ['__hc_sk_2', '__hc_sk_3'], softIds: ['__hc_ss_4', '__hc_ss_5'],
+          detail: 'Built a market-development strategy for the Makro MITR NEW GEN challenge, applying data and business thinking at a national level.',
+          link: '' },
+        { id: '__hc_cn_3', label: 'Business Pitching',   hardIds: ['__hc_sk_3', '__hc_sk_4'], softIds: ['__hc_ss_1', '__hc_ss_2'],
+          detail: 'Pitched a research-driven go-to-market plan at Research to Market — finished in the Top 20 teams out of all university participants.',
+          link: '' },
+        { id: '__hc_cn_4', label: 'Campaign Execution',  hardIds: ['__hc_sk_4', '__hc_sk_5'], softIds: ['__hc_ss_5', '__hc_ss_6', '__hc_ss_3'],
+          detail: 'Competed in the MTEX Young Talent Bootcamp — a national MarTech hackathon (100,000 THB prize pool) — turning marketing tech into a working growth plan under time pressure.',
+          link: '' },
+        { id: '__hc_cn_5', label: 'Market Response',     hardIds: ['__hc_sk_5', '__hc_sk_1'], softIds: ['__hc_ss_6'],
+          detail: 'Built business and technology solutions under tight time constraints at the Origin X KKU Hackathon.',
+          link: '' },
+        { id: '__hc_cn_6', label: 'Client Meetings',     hardIds: ['__hc_sk_6'],              softIds: ['__hc_ss_2', '__hc_ss_3'],
+          detail: 'As a content creator at EverydayMarketing.co, translated social-listening insights into practical articles other businesses can learn from.',
+          link: '' }
       ]
     };
 
@@ -1418,9 +1448,72 @@ git push</pre>
       if (!skExisting || !skExisting.length) setData('skills', SEED_DATA.skills);
       const ssExisting = getData('soft_skills');
       if (!ssExisting || !ssExisting.length) setData('soft_skills', SEED_DATA.soft_skills);
+      const cnExisting = getData('connections');
+      if (!cnExisting || !cnExisting.length) {
+        setData('connections', SEED_DATA.connections);
+      } else if (!localStorage.getItem('cms_conn_pairs_v1')) {
+        // One scenario = one Hard↔Soft pair. Refresh built-in connections to the
+        // clean defaults; collapse any custom multi-link items to a single pair.
+        const builtinIds = SEED_DATA.connections.map(s => s.id);
+        const custom = cnExisting.filter(c => !builtinIds.includes(c.id))
+          .map(c => ({ id: c.id, label: c.label,
+                       hardId: c.hardId || (c.hardIds && c.hardIds[0]) || '',
+                       softId: c.softId || (c.softIds && c.softIds[0]) || '' }));
+        setData('connections', SEED_DATA.connections.concat(custom));
+      }
+      localStorage.setItem('cms_conn_pairs_v1', '1');
+
+      // A scenario can pull in MANY hard + soft skills (arrays). Refresh built-in
+      // connections to the multi-skill defaults; upgrade any custom single pairs.
+      if (!localStorage.getItem('cms_conn_multi_v1')) {
+        const cnM = getData('connections') || [];
+        if (cnM.length) {
+          const bIds = SEED_DATA.connections.map(s => s.id);
+          const customM = cnM.filter(c => !bIds.includes(c.id))
+            .map(c => ({ id: c.id, label: c.label,
+                         hardIds: c.hardIds || (c.hardId ? [c.hardId] : []),
+                         softIds: c.softIds || (c.softId ? [c.softId] : []) }));
+          setData('connections', SEED_DATA.connections.concat(customM));
+        }
+        localStorage.setItem('cms_conn_multi_v1', '1');
+      }
+
+      // Backfill evidence (detail + link) onto built-in scenarios saved before these fields existed
+      if (!localStorage.getItem('cms_conn_evidence_v1')) {
+        const cnE = getData('connections') || [];
+        const seedById = {};
+        SEED_DATA.connections.forEach(s => { seedById[s.id] = s; });
+        let changedE = false;
+        cnE.forEach(c => {
+          const seed = seedById[c.id];
+          if (!seed) return;
+          if (c.detail == null && seed.detail) { c.detail = seed.detail; changedE = true; }
+          if (c.link == null && seed.link) { c.link = seed.link; changedE = true; }
+        });
+        if (changedE) setData('connections', cnE);
+        localStorage.setItem('cms_conn_evidence_v1', '1');
+      }
+
+      // Backfill status (+ level) onto built-in skills saved before these fields existed
+      if (!localStorage.getItem('cms_status_v1')) {
+        ['skills', 'soft_skills'].forEach(sec => {
+          const arr = getData(sec) || [];
+          const seedById = {};
+          (SEED_DATA[sec] || []).forEach(s => { seedById[s.id] = s; });
+          let changed = false;
+          arr.forEach(it => {
+            const seed = seedById[it.id];
+            if (!seed) return;
+            if (it.status == null) { it.status = seed.status; changed = true; }
+            if (it.level == null) { it.level = seed.level; changed = true; }
+          });
+          if (changed) setData(sec, arr);
+        });
+        localStorage.setItem('cms_status_v1', '1');
+      }
 
       if (localStorage.getItem(SEED_FLAG)) return;
-      ['experience', 'competitions', 'certificates', 'portfolio', 'skills', 'soft_skills'].forEach(sec => {
+      ['experience', 'competitions', 'certificates', 'portfolio', 'skills', 'soft_skills', 'connections'].forEach(sec => {
         const existing = getData(sec);
         const seeds    = SEED_DATA[sec] || [];
         const haveIds  = new Set(existing.map(x => x.id));
@@ -1522,7 +1615,7 @@ git push</pre>
       if (sec === 'background')  renderBgPanel();
       if (sec === 'theme')       renderThemePanel();
       if (sec === 'profile')     renderProfilePanel();
-      if (sec === 'skills')      { renderSection('skills'); renderSection('soft_skills'); refreshVisButtons(); }
+      if (sec === 'skills')      { renderSection('skills'); renderSection('soft_skills'); renderSection('connections'); refreshVisButtons(); }
       if (sec === 'publish')     renderPublishStats();
       if (sec === 'visibility')  renderVisibilityPanel();
       if (['experience','competitions','certificates','portfolio'].includes(sec)) refreshVisButtons();
@@ -1664,6 +1757,9 @@ git push</pre>
         const lvl = Math.max(10, Math.min(100, parseInt(item.level) || 70));
         return `<div class="item-thumb-inner" style="font-size:0.75rem;font-weight:700;color:var(--accent2);">${lvl}%</div>`;
       }
+      if (sec === 'connections') {
+        return `<div class="item-thumb-inner" style="font-size:1.3rem;">&#128279;</div>`;
+      }
       if (item.image) {
         return `<img src="${item.image}" alt="">`;
       }
@@ -1703,18 +1799,34 @@ git push</pre>
         case 'skills': {
           const imgN = Array.isArray(item.images) ? item.images.length : (item.image ? 1 : 0);
           const imgMeta = imgN ? `${imgN} image${imgN > 1 ? 's' : ''}` : 'emoji icon';
+          const lvlMeta = `Node: ${item.level !== undefined ? item.level : 75}%`;
           return {
             name:  item.name || 'Untitled Skill',
-            meta:  [imgMeta, (item.description || '').slice(0, 60)].filter(Boolean).join(' · '),
-            badge: ''
+            meta:  [imgMeta, lvlMeta, (item.description || '').slice(0, 50)].filter(Boolean).join(' · '),
+            badge: statusLabel(item.status)
           };
         }
         case 'soft_skills':
           return {
             name:  item.name || 'Untitled',
             meta:  [(item.cluster || 'No cluster'), `Level: ${item.level || 0}%`].join(' · '),
-            badge: ''
+            badge: statusLabel(item.status)
           };
+        case 'connections': {
+          const hardItems = getData('skills');
+          const softItems = getData('soft_skills');
+          const hardIds = item.hardIds || (item.hardId ? [item.hardId] : []);
+          const softIds = item.softIds || (item.softId ? [item.softId] : []);
+          const names = (ids, pool) => ids.map(id => {
+            const f = pool.find(x => x.id === id);
+            return f ? f.name : '?';
+          }).join(', ') || '—';
+          return {
+            name:  item.label || 'Untitled Scenario',
+            meta:  names(hardIds, hardItems) + '  →  ' + names(softIds, softItems),
+            badge: (hardIds.length + softIds.length) + ' skills'
+          };
+        }
         default:
           return { name: 'Item', meta: '', badge: '' };
       }
@@ -1768,6 +1880,7 @@ git push</pre>
         case 'portfolio':    return formPortfolio(item);
         case 'skills':       return formSkills(item);
         case 'soft_skills':  return formSoftSkill(item);
+        case 'connections':  return formConnection(item);
         default: return '';
       }
     }
@@ -2614,6 +2727,7 @@ git push</pre>
         case 'portfolio':    item = collectPortfolio();    break;
         case 'skills':       item = collectSkills();       break;
         case 'soft_skills':  item = collectSoftSkill();   break;
+        case 'connections':  item = collectConnection();   break;
         default: return;
       }
       if (!item) return;
@@ -2682,6 +2796,7 @@ git push</pre>
     }
 
     function formSkills(item) {
+      const level = item.level !== undefined ? item.level : 75;
       return `
         <div class="form-group" style="border:1px solid var(--border2);border-radius:9px;padding:1rem;background:var(--surface);">
           <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;margin-bottom:0.6rem;">
@@ -2711,6 +2826,35 @@ git push</pre>
           <textarea id="f-desc" class="form-input" rows="3"
                     placeholder="A short description of this skill..."
                     style="resize:vertical;">${esc(item.description || '')}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Node Size (Proficiency): <span id="f-level-display" style="color:var(--accent2);font-weight:700;">${level}%</span></label>
+          <input id="f-level" class="form-input" type="range" min="10" max="100" value="${level}"
+                 style="padding:0.3rem 0;cursor:pointer;"
+                 oninput="document.getElementById('f-level-display').textContent=this.value+'%'">
+          <div class="form-hint">Controls this skill's node size on the "Skills in Action" graph — higher = larger node.</div>
+        </div>
+        ${statusSelect('f-status', item.status)}`;
+    }
+
+    function statusLabel(status) {
+      return { strength: '⭐ Strength', developing: 'Developing', growth: '◌ Growth goal' }[status || 'developing'];
+    }
+
+    /* Status = how you present the skill: a strength, something you're
+       actively developing, or a growth goal you want to develop. */
+    function statusSelect(id, current) {
+      const val = current || 'developing';
+      const opt = (v, label) => `<option value="${v}" ${val === v ? 'selected' : ''}>${label}</option>`;
+      return `
+        <div class="form-group">
+          <label class="form-label">Status</label>
+          <select id="${id}" class="form-input">
+            ${opt('strength',   '⭐ Strength — a strong point')}
+            ${opt('developing', '● Developing — actively improving')}
+            ${opt('growth',     '◌ Growth goal — want to develop')}
+          </select>
+          <div class="form-hint">Shown on the graph: strengths glow with a star, growth goals appear as a dashed "target" node.</div>
         </div>`;
     }
 
@@ -2784,7 +2928,9 @@ git push</pre>
       if (!name || !description) {
         showToast('Please fill in name and description', 'error'); return null;
       }
-      return { icon: icon || '🔧', name, description, images: collectSkillImages() };
+      const level = parseInt(document.getElementById('f-level')?.value || '75', 10);
+      const status = fval('f-status') || 'developing';
+      return { icon: icon || '🔧', name, description, images: collectSkillImages(), level, status };
     }
 
     /* ── SOFT SKILL form & collect ── */
@@ -2810,7 +2956,8 @@ git push</pre>
                  style="padding:0.3rem 0;cursor:pointer;"
                  oninput="document.getElementById('ss-level-display').textContent=this.value+'%'">
           <div class="form-hint">Controls the node size on the network graph — higher = larger node.</div>
-        </div>`;
+        </div>
+        ${statusSelect('ss-status', item.status)}`;
     }
 
     function collectSoftSkill() {
@@ -2820,7 +2967,66 @@ git push</pre>
         showToast('Please fill in name and cluster', 'error'); return null;
       }
       const level = parseInt(document.getElementById('ss-level')?.value || '75', 10);
-      return { name, cluster, level };
+      const status = fval('ss-status') || 'developing';
+      return { name, cluster, level, status };
+    }
+
+    function formConnection(item) {
+      const hardItems = getData('skills');
+      const softItems = getData('soft_skills');
+      // Tolerant read: item may hold arrays (multi) or a legacy single id
+      const hardSel = item.hardIds || (item.hardId ? [item.hardId] : []);
+      const softSel = item.softIds || (item.softId ? [item.softId] : []);
+      const checks = (items, sel, cls) => items.map(x => `
+        <label style="display:flex;gap:0.55rem;align-items:center;font-size:0.85rem;cursor:pointer;padding:0.32rem 0.2rem;">
+          <input type="checkbox" class="${cls}" value="${esc(x.id)}" ${sel.includes(x.id) ? 'checked' : ''}
+                 style="width:15px;height:15px;accent-color:var(--accent);cursor:pointer;flex-shrink:0;">
+          <span>${esc(x.name)}</span>
+        </label>`).join('') || '<div class="form-hint" style="margin:0;">No skills yet — add some first.</div>';
+      const box = 'max-height:190px;overflow-y:auto;border:1px solid var(--border2);border-radius:9px;padding:0.5rem 0.7rem;background:var(--surface);';
+      return `
+        <div class="form-group">
+          <label class="form-label">Scenario Label <span class="req">*</span></label>
+          <input id="cn-label" class="form-input" type="text"
+                 value="${esc(item.label || '')}"
+                 placeholder="e.g. Business Pitching">
+          <div class="form-hint">The "In Action" moment shown in the middle of the graph.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Proof / What you actually did</label>
+          <textarea id="cn-detail" class="form-input" rows="3"
+                    placeholder="e.g. Ran a 6-month TCG market study — 2,734 mentions — published on EverydayMarketing.co."
+                    style="resize:vertical;">${esc(item.detail || '')}</textarea>
+          <div class="form-hint">This is what proves you can actually do it — a real result beats a self-rated %.</div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Evidence Link</label>
+          <input id="cn-link" class="form-input" type="text"
+                 value="${esc(item.link || '')}"
+                 placeholder="https://… (article, deck, certificate, competition result)">
+        </div>
+        <div class="form-row">
+          <div>
+            <label class="form-label">Hard Skills <span class="req">*</span></label>
+            <div style="${box}">${checks(hardItems, hardSel, 'cn-hard-cb')}</div>
+            <div class="form-hint">Tick every hard skill this scenario uses.</div>
+          </div>
+          <div>
+            <label class="form-label">Soft Skills <span class="req">*</span></label>
+            <div style="${box}">${checks(softItems, softSel, 'cn-soft-cb')}</div>
+            <div class="form-hint">Tick every soft skill it draws on.</div>
+          </div>
+        </div>`;
+    }
+
+    function collectConnection() {
+      const hardIds = [...document.querySelectorAll('.cn-hard-cb:checked')].map(cb => cb.value);
+      const softIds = [...document.querySelectorAll('.cn-soft-cb:checked')].map(cb => cb.value);
+      const label   = fval('cn-label');
+      if (!label || !hardIds.length || !softIds.length) {
+        showToast('Add a scenario label and tick at least one skill on each side', 'error'); return null;
+      }
+      return { hardIds, softIds, label, detail: fval('cn-detail'), link: fval('cn-link') };
     }
 
     function fval(id) {
@@ -2958,9 +3164,12 @@ git push</pre>
       skillsTab = tab;
       document.getElementById('sk-tab-hard').classList.toggle('active', tab === 'hard');
       document.getElementById('sk-tab-soft').classList.toggle('active', tab === 'soft');
+      document.getElementById('sk-tab-conn').classList.toggle('active', tab === 'conn');
       document.getElementById('skbtab-hard').classList.toggle('active', tab === 'hard');
       document.getElementById('skbtab-soft').classList.toggle('active', tab === 'soft');
+      document.getElementById('skbtab-conn').classList.toggle('active', tab === 'conn');
       if (tab === 'soft') renderSection('soft_skills');
+      if (tab === 'conn') renderSection('connections');
     }
 
     /* ═══════════════════════════════════════════════════
