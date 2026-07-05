@@ -2188,30 +2188,32 @@
         circle.setAttribute('class','sg-main');
         g.appendChild(circle);
 
-        var fs=nodeR<22?9:nodeR<30?10:12;
-        var pct=document.createElementNS('http://www.w3.org/2000/svg','text');
-        pct.setAttribute('x',pos.x.toFixed(1));
-        pct.setAttribute('y',(pos.y+fs*0.38).toFixed(1));
-        pct.setAttribute('text-anchor','middle');
-        pct.setAttribute('dominant-baseline','middle');
-        pct.setAttribute('fill','#000');
-        pct.setAttribute('font-size',fs);
-        pct.setAttribute('font-weight','700');
-        pct.setAttribute('font-family','Poppins,sans-serif');
-        pct.textContent=level+'%';
-        g.appendChild(pct);
-
-        var lbl=document.createElementNS('http://www.w3.org/2000/svg','text');
-        lbl.setAttribute('x',pos.x.toFixed(1));
-        lbl.setAttribute('y',(pos.y+nodeR+16).toFixed(1));
-        lbl.setAttribute('text-anchor','middle');
-        lbl.setAttribute('fill','#ffffff');
-        lbl.setAttribute('fill-opacity','0.92');
-        lbl.setAttribute('font-size','11');
-        lbl.setAttribute('font-weight','600');
-        lbl.setAttribute('font-family','Poppins,sans-serif');
-        lbl.textContent=s.name;
-        g.appendChild(lbl);
+        // Name inside the circle (word-wrapped)
+        var maxC=nodeR<22?5:nodeR<28?7:nodeR<35?9:11;
+        var iFs =nodeR<22?7:nodeR<28?8:nodeR<35?9:10;
+        var words=s.name.split(' ');
+        var lines=[],cur='';
+        words.forEach(function(w){
+          var cand=cur?cur+' '+w:w;
+          if(cand.length>maxC&&cur){lines.push(cur);cur=w;}
+          else{cur=cand;}
+        });
+        if(cur)lines.push(cur);
+        var lineH=iFs*1.3;
+        var totalH=(lines.length-1)*lineH;
+        lines.forEach(function(line,li){
+          var t=document.createElementNS('http://www.w3.org/2000/svg','text');
+          t.setAttribute('x',pos.x.toFixed(1));
+          t.setAttribute('y',(pos.y-totalH/2+li*lineH).toFixed(1));
+          t.setAttribute('text-anchor','middle');
+          t.setAttribute('dominant-baseline','middle');
+          t.setAttribute('fill','#000');
+          t.setAttribute('font-size',iFs);
+          t.setAttribute('font-weight','700');
+          t.setAttribute('font-family','Poppins,sans-serif');
+          t.textContent=line;
+          g.appendChild(t);
+        });
 
         svg.appendChild(g);
       });
