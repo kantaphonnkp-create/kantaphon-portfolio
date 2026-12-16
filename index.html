@@ -609,38 +609,40 @@
     }
     /* ── ACTIVITIES ── */
     .act-empty { display: none !important; }
-    .act-grid { max-width: 1000px; margin: 0 auto; text-align: center;
+    .act-grid { max-width: 1150px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1.25fr; gap: 2.2rem; align-items: center;
       background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 2rem 1.5rem 1.4rem; box-shadow: 0 10px 40px rgba(0,0,0,0.35); }
-    .act-head { margin-bottom: 1.2rem; }
-    .act-title { margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--text); }
-    .act-sub { margin-top: 0.3rem; font-size: 0.85rem; letter-spacing: 0.06em; color: var(--muted); }
-    .act-stage { display: flex; align-items: center; justify-content: center; gap: 1.2rem; }
-    .act-frame { flex: 1; max-width: 760px; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+      padding: 2.2rem 2rem; box-shadow: 0 10px 40px rgba(0,0,0,0.35); }
+    .act-info { text-align: left; display: flex; flex-direction: column; min-width: 0; }
+    .act-title { margin: 0; font-size: 1.45rem; font-weight: 700; line-height: 1.35; color: var(--text); }
+    .act-sub { margin-top: 0.4rem; font-size: 0.82rem; letter-spacing: 0.05em; color: var(--accent); }
+    .act-desc { margin: 1.1rem 0 0; padding-top: 1.1rem; border-top: 1px solid var(--border);
+      font-size: 0.93rem; line-height: 1.75; color: var(--muted); white-space: pre-line;
+      max-height: 15rem; overflow-y: auto; padding-right: 0.5rem;
+      scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+    .act-desc::-webkit-scrollbar { width: 5px; }
+    .act-desc::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+    .act-link { margin-top: 1.3rem; align-self: flex-start; color: var(--accent); font-weight: 600; font-size: 0.92rem;
+      text-decoration: none; border-bottom: 1px solid transparent; transition: border-color .2s; }
+    .act-link:hover { border-bottom-color: var(--accent); }
+    .act-media { min-width: 0; }
+    .act-stage { display: flex; align-items: center; gap: 0.8rem; }
+    .act-frame { flex: 1; min-width: 0; aspect-ratio: 16 / 10; border-radius: 12px; overflow: hidden;
       background: var(--surface); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
     .act-main { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
     .act-noimg { color: var(--muted); font-size: 0.9rem; }
-    .act-arrow { flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--border);
-      background: var(--card); color: var(--text); font-size: 1.7rem; line-height: 1; cursor: pointer;
-      display: flex; align-items: center; justify-content: center; padding-bottom: 4px; transition: border-color .2s, color .2s; }
+    .act-arrow { flex-shrink: 0; width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--border);
+      background: var(--surface); color: var(--text); font-size: 1.5rem; line-height: 1; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; padding-bottom: 3px; transition: border-color .2s, color .2s; }
     .act-arrow:hover { border-color: var(--accent); color: var(--accent); }
-    .act-dots { display: flex; justify-content: center; gap: 0.6rem; margin-top: 1.1rem; }
+    .act-dots { display: flex; justify-content: center; gap: 0.6rem; margin-top: 1rem; }
     .act-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--muted); background: transparent; padding: 0; cursor: pointer; transition: all .2s; }
     .act-dot.on { background: var(--accent); border-color: var(--accent); transform: scale(1.2); }
-    .act-more { margin-top: 1.1rem; background: none; border: none; color: var(--accent); font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; display: inline-flex; flex-direction: column; align-items: center; gap: 0.1rem; }
-    .act-chev { display: inline-block; transition: transform .25s; font-size: 1.2rem; line-height: 0.8; }
-    .act-open .act-chev { transform: rotate(180deg); }
-    .act-detail { max-height: 0; overflow: hidden; transition: max-height .4s ease; max-width: 760px; margin: 0 auto; text-align: left; }
-    .act-open .act-detail { max-height: 1500px; }
-    .act-desc { margin: 1rem 0 0.4rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.95rem; line-height: 1.7; color: var(--muted); white-space: pre-line; }
-    .act-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 0.5rem; margin-top: 1rem; }
-    .act-photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; cursor: pointer; opacity: .6; border: 2px solid transparent; transition: opacity .2s; }
-    .act-photos img.on, .act-photos img:hover { opacity: 1; border-color: var(--accent); }
-    @media (max-width: 640px) {
-      .act-stage { gap: 0.5rem; }
-      .act-arrow { width: 36px; height: 36px; font-size: 1.4rem; }
+    @media (max-width: 820px) {
+      .act-grid { grid-template-columns: 1fr; gap: 1.4rem; padding: 1.3rem 1rem; }
+      .act-media { order: -1; }
       .act-title { font-size: 1.2rem; }
-      .act-grid { padding: 1.3rem 0.8rem 1rem; }
+      .act-arrow { width: 34px; height: 34px; font-size: 1.3rem; }
+      .act-stage { gap: 0.4rem; }
     }
     /* Section visibility — toggled from admin via cms_section_visibility */
     .vis-hidden { display: none !important; }
@@ -2189,19 +2191,24 @@
       });
       var multi = slides.length > 1;
       box.innerHTML =
-          '<div class="act-head"><h3 class="act-title"><\/h3><div class="act-sub"><\/div><\/div>'
-        + '<div class="act-stage">'
-        +   (multi ? '<button class="act-arrow act-prev" aria-label="Previous photo">&#8249;<\/button>' : '')
-        +   '<div class="act-frame"><img class="act-main" alt=""><div class="act-noimg">No photo yet<\/div><\/div>'
-        +   (multi ? '<button class="act-arrow act-next" aria-label="Next photo">&#8250;<\/button>' : '')
+          '<div class="act-info">'
+        +   '<h3 class="act-title"><\/h3>'
+        +   '<div class="act-sub"><\/div>'
+        +   '<p class="act-desc"><\/p>'
+        +   '<a class="act-link" target="_blank" rel="noopener">&#10148; รายละเอียดค่าย<\/a>'
         + '<\/div>'
-        + (multi ? '<div class="act-dots">' + slides.map(function(_, i) {
-            return '<button class="act-dot" data-i="' + i + '" aria-label="Photo ' + (i + 1) + '"><\/button>';
-          }).join('') + '<\/div>' : '')
-        + '<button class="act-more" aria-expanded="false"><span>อ่านกิจกรรมเพิ่มเติม<\/span> <span class="act-chev">&#8964;<\/span><\/button>'
-        + '<div class="act-detail"><p class="act-desc"><\/p><\/div>';
+        + '<div class="act-media">'
+        +   '<div class="act-stage">'
+        +     (multi ? '<button class="act-arrow act-prev" aria-label="Previous photo">&#8249;<\/button>' : '')
+        +     '<div class="act-frame"><img class="act-main" alt=""><div class="act-noimg">No photo yet<\/div><\/div>'
+        +     (multi ? '<button class="act-arrow act-next" aria-label="Next photo">&#8250;<\/button>' : '')
+        +   '<\/div>'
+        +   (multi ? '<div class="act-dots">' + slides.map(function(_, i) {
+              return '<button class="act-dot" data-i="' + i + '" aria-label="Photo ' + (i + 1) + '"><\/button>';
+            }).join('') + '<\/div>' : '')
+        + '<\/div>';
 
-      var idx = 0, open = false, lastAi = -1;
+      var idx = 0, lastAi = -1;
       var q = function(c) { return box.querySelector(c); };
       var main = q('.act-main'), noimg = q('.act-noimg');
       function show(i) {
@@ -2215,6 +2222,8 @@
           q('.act-title').textContent = a.name;
           q('.act-sub').textContent = a.date || 'Gallery';
           q('.act-desc').textContent = a.description || '';
+          var lk = q('.act-link');
+          if (a.link) { lk.href = a.link; lk.style.display = ''; } else { lk.removeAttribute('href'); lk.style.display = 'none'; }
         }
         box.querySelectorAll('.act-dot').forEach(function(d, j) { d.classList.toggle('on', j === idx); });
       }
@@ -2231,12 +2240,6 @@
           if (Math.abs(dx) > 40) show(idx + (dx < 0 ? 1 : -1));
         });
       }
-      q('.act-more').onclick = function() {
-        open = !open;
-        box.classList.toggle('act-open', open);
-        this.setAttribute('aria-expanded', open);
-        this.firstChild.textContent = open ? 'ซ่อนรายละเอียด' : 'อ่านกิจกรรมเพิ่มเติม';
-      };
       main.onclick = function() {
         var lb = document.querySelector('.lightbox');
         if (lb) { lb.querySelector('img').src = main.src; lb.classList.add('active'); }

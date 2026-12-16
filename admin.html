@@ -2856,6 +2856,12 @@ git push</pre>
                     style="resize:vertical;">${esc(item.description || '')}</textarea>
         </div>
         <div class="form-group">
+          <label class="form-label">Details Link <span style="color:var(--muted2);font-weight:400;">(optional — shown as &ldquo;รายละเอียดค่าย&rdquo;)</span></label>
+          <input id="act-link" class="form-input" type="text"
+                 value="${esc(item.link || '')}"
+                 placeholder="https://… (camp page, post, article)">
+        </div>
+        <div class="form-group">
           <label class="form-label">Cover Image</label>
           ${buildImageUpload('act-img', item.image || '')}
         </div>
@@ -2920,7 +2926,7 @@ git push</pre>
         const src = hidden ? hidden.value.trim() : '';
         if (src) images.push(src);
       });
-      return { name, date: fval('act-date'), description, image: getImgData('act-img'), images };
+      return { name, date: fval('act-date'), link: fval('act-link'), description, image: getImgData('act-img'), images };
     }
 
     function collectCertificates() {
