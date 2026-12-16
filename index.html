@@ -2173,51 +2173,66 @@
       sec.classList.remove('act-empty');
       if (navLi) navLi.parentElement.style.display = '';
 
-      var multi = data.length > 1;
+      // One slide per photo across all activities (an activity with no
+      // photo still gets one slide), so even a single activity with several
+      // photos gets arrows + dots
+      var slides = [];
+      data.forEach(function(a, ai) {
+        var ph = [];
+        if (a.image) ph.push(a.image);
+        (a.images || []).forEach(function(src) { if (src && ph.indexOf(src) < 0) ph.push(src); });
+        if (!ph.length) ph.push('');
+        ph.forEach(function(src) { slides.push({ ai: ai, src: src }); });
+      });
+      var multi = slides.length > 1;
       box.innerHTML =
           '<div class="act-head"><h3 class="act-title"><\/h3><div class="act-sub"><\/div><\/div>'
         + '<div class="act-stage">'
-        +   (multi ? '<button class="act-arrow act-prev" aria-label="Previous activity">&#8249;<\/button>' : '')
+        +   (multi ? '<button class="act-arrow act-prev" aria-label="Previous photo">&#8249;<\/button>' : '')
         +   '<div class="act-frame"><img class="act-main" alt=""><div class="act-noimg">No photo yet<\/div><\/div>'
-        +   (multi ? '<button class="act-arrow act-next" aria-label="Next activity">&#8250;<\/button>' : '')
+        +   (multi ? '<button class="act-arrow act-next" aria-label="Next photo">&#8250;<\/button>' : '')
         + '<\/div>'
-        + (multi ? '<div class="act-dots">' + data.map(function(_, i) {
-            return '<button class="act-dot" data-i="' + i + '" aria-label="Activity ' + (i + 1) + '"><\/button>';
+        + (multi ? '<div class="act-dots">' + slides.map(function(_, i) {
+            return '<button class="act-dot" data-i="' + i + '" aria-label="Photo ' + (i + 1) + '"><\/button>';
           }).join('') + '<\/div>' : '')
         + '<button class="act-more" aria-expanded="false"><span>อ่านกิจกรรมเพิ่มเติม<\/span> <span class="act-chev">&#8964;<\/span><\/button>'
         + '<div class="act-detail"><p class="act-desc"><\/p><div class="act-photos"><\/div><\/div>';
 
-      var idx = 0, open = false;
+      var idx = 0, open = false, lastAi = -1;
       var q = function(c) { return box.querySelector(c); };
       var main = q('.act-main'), noimg = q('.act-noimg');
-      function photosOf(a) {
-        var list = [];
-        if (a.image) list.push(a.image);
-        (a.images || []).forEach(function(src) { if (src && list.indexOf(src) < 0) list.push(src); });
-        return list;
-      }
-      function setMain(src) {
-        main.style.display = src ? '' : 'none';
-        noimg.style.display = src ? 'none' : '';
-        if (src) main.src = src;
-      }
       function show(i) {
-        idx = (i + data.length) % data.length;
-        var a = data[idx], ph = photosOf(a);
-        q('.act-title').textContent = a.name;
-        q('.act-sub').textContent = a.date || 'Gallery';
-        main.alt = a.name;
-        setMain(ph[0] || '');
-        q('.act-desc').textContent = a.description || '';
-        q('.act-photos').innerHTML = ph.length > 1 ? ph.map(function(src, j) {
-          return '<img src="' + h(src) + '" alt="" loading="lazy" data-j="' + j + '"' + (j === 0 ? ' class="on"' : '') + '>';
-        }).join('') : '';
+        idx = (i + slides.length) % slides.length;
+        var sl = slides[idx], a = data[sl.ai];
+        main.style.display = sl.src ? '' : 'none';
+        noimg.style.display = sl.src ? 'none' : '';
+        if (sl.src) { main.src = sl.src; main.alt = a.name; }
+        if (sl.ai !== lastAi) {
+          lastAi = sl.ai;
+          q('.act-title').textContent = a.name;
+          q('.act-sub').textContent = a.date || 'Gallery';
+          q('.act-desc').textContent = a.description || '';
+          var own = [];
+          slides.forEach(function(x, j) { if (x.ai === sl.ai && x.src) own.push(j); });
+          q('.act-photos').innerHTML = own.length > 1 ? own.map(function(j) {
+            return '<img src="' + h(slides[j].src) + '" alt="" loading="lazy" data-i="' + j + '">';
+          }).join('') : '';
+        }
+        box.querySelectorAll('.act-photos img').forEach(function(im) { im.classList.toggle('on', +im.dataset.i === idx); });
         box.querySelectorAll('.act-dot').forEach(function(d, j) { d.classList.toggle('on', j === idx); });
       }
       if (multi) {
         q('.act-prev').onclick = function() { show(idx - 1); };
         q('.act-next').onclick = function() { show(idx + 1); };
         box.querySelectorAll('.act-dot').forEach(function(d) { d.onclick = function() { show(+d.dataset.i); }; });
+        // swipe on touch screens
+        var sx = null, frame = q('.act-frame');
+        frame.addEventListener('touchstart', function(e) { sx = e.touches[0].clientX; }, { passive: true });
+        frame.addEventListener('touchend', function(e) {
+          if (sx === null) return;
+          var dx = e.changedTouches[0].clientX - sx; sx = null;
+          if (Math.abs(dx) > 40) show(idx + (dx < 0 ? 1 : -1));
+        });
       }
       q('.act-more').onclick = function() {
         open = !open;
@@ -2226,9 +2241,7 @@
         this.firstChild.textContent = open ? 'ซ่อนรายละเอียด' : 'อ่านกิจกรรมเพิ่มเติม';
       };
       q('.act-photos').onclick = function(e) {
-        var t = e.target.closest('img'); if (!t) return;
-        setMain(t.src);
-        this.querySelectorAll('img').forEach(function(im) { im.classList.toggle('on', im === t); });
+        var t = e.target.closest('img'); if (t) show(+t.dataset.i);
       };
       main.onclick = function() {
         var lb = document.querySelector('.lightbox');
