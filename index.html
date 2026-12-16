@@ -607,6 +607,38 @@
       .sg-graph { display: none; }
       .sg-mobile { display: block; max-width: 430px; margin: 0 auto; }
     }
+    /* ── ACTIVITIES ── */
+    .act-empty { display: none !important; }
+    .act-grid { max-width: 900px; margin: 0 auto; text-align: center; }
+    .act-head { margin-bottom: 1.2rem; }
+    .act-title { margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--text); }
+    .act-sub { margin-top: 0.3rem; font-size: 0.85rem; letter-spacing: 0.06em; color: rgba(255,255,255,0.75); }
+    .act-stage { display: flex; align-items: center; justify-content: center; gap: 1.2rem; }
+    .act-frame { flex: 1; max-width: 760px; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden;
+      background: var(--card); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; }
+    .act-main { width: 100%; height: 100%; object-fit: cover; display: block; cursor: zoom-in; }
+    .act-noimg { color: var(--muted); font-size: 0.9rem; }
+    .act-arrow { flex-shrink: 0; width: 46px; height: 46px; border-radius: 50%; border: 1.5px solid var(--border);
+      background: var(--card); color: var(--text); font-size: 1.7rem; line-height: 1; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; padding-bottom: 4px; transition: border-color .2s, color .2s; }
+    .act-arrow:hover { border-color: var(--accent); color: var(--accent); }
+    .act-dots { display: flex; justify-content: center; gap: 0.6rem; margin-top: 1.1rem; }
+    .act-dot { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.7); background: rgba(0,0,0,0.35); padding: 0; cursor: pointer; transition: all .2s; }
+    .act-dot.on { background: var(--accent); border-color: var(--accent); transform: scale(1.2); }
+    .act-more { margin-top: 1.1rem; background: none; border: none; color: var(--accent); font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; display: inline-flex; flex-direction: column; align-items: center; gap: 0.1rem; }
+    .act-chev { display: inline-block; transition: transform .25s; font-size: 1.2rem; line-height: 0.8; }
+    .act-open .act-chev { transform: rotate(180deg); }
+    .act-detail { max-height: 0; overflow: hidden; transition: max-height .4s ease; max-width: 760px; margin: 0 auto; text-align: left; }
+    .act-open .act-detail { max-height: 1500px; }
+    .act-desc { margin: 1rem 0 0; font-size: 0.95rem; line-height: 1.7; color: var(--muted); white-space: pre-line; }
+    .act-photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(90px, 1fr)); gap: 0.5rem; margin-top: 1rem; }
+    .act-photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; cursor: pointer; opacity: .6; border: 2px solid transparent; transition: opacity .2s; }
+    .act-photos img.on, .act-photos img:hover { opacity: 1; border-color: var(--accent); }
+    @media (max-width: 640px) {
+      .act-stage { gap: 0.5rem; }
+      .act-arrow { width: 36px; height: 36px; font-size: 1.4rem; }
+      .act-title { font-size: 1.2rem; }
+    }
     /* Section visibility — toggled from admin via cms_section_visibility */
     .vis-hidden { display: none !important; }
 
@@ -1452,6 +1484,7 @@
       <li><a href="#skills">Skills</a></li>
       <li><a href="#experience">Experience</a></li>
       <li><a href="#projects">Competitions</a></li>
+      <li><a href="#activities">Activities</a></li>
       <li><a href="#certificates">Certificates</a></li>
       <li><a href="#education">Education</a></li>
       <li><a href="#contact">Contact</a></li>
@@ -1698,6 +1731,14 @@
       </div>
     </div>
   </div>
+
+  <!-- ACTIVITIES -->
+  <section id="activities" class="act-empty">
+    <p class="section-label">Beyond the classroom</p>
+    <h2 class="section-title">Activities</h2>
+    <div class="divider"></div>
+    <div class="act-grid"></div>
+  </section>
 
   <!-- CERTIFICATES -->
   <section id="certificates">
@@ -2112,6 +2153,88 @@
           + '<\/div><\/div>';
       }).join('');
       grid.innerHTML = html;
+    }
+
+    /* ACTIVITIES — carousel: one activity per slide, arrows + dots,
+       "read more" expands the description and that activity's photos.
+       Section stays hidden until at least one activity exists. */
+    function renderActivities() {
+      var sec = document.getElementById('activities');
+      var box = sec && sec.querySelector('.act-grid');
+      if (!box) return;
+      var data = (getData('cms_activities') || []).filter(function(a) { return a && a.name; });
+      var navLi = document.querySelector('nav a[href="#activities"]');
+      if (!data.length) {
+        box.innerHTML = '';
+        sec.classList.add('act-empty');
+        if (navLi) navLi.parentElement.style.display = 'none';
+        return;
+      }
+      sec.classList.remove('act-empty');
+      if (navLi) navLi.parentElement.style.display = '';
+
+      var multi = data.length > 1;
+      box.innerHTML =
+          '<div class="act-head"><h3 class="act-title"><\/h3><div class="act-sub"><\/div><\/div>'
+        + '<div class="act-stage">'
+        +   (multi ? '<button class="act-arrow act-prev" aria-label="Previous activity">&#8249;<\/button>' : '')
+        +   '<div class="act-frame"><img class="act-main" alt=""><div class="act-noimg">No photo yet<\/div><\/div>'
+        +   (multi ? '<button class="act-arrow act-next" aria-label="Next activity">&#8250;<\/button>' : '')
+        + '<\/div>'
+        + (multi ? '<div class="act-dots">' + data.map(function(_, i) {
+            return '<button class="act-dot" data-i="' + i + '" aria-label="Activity ' + (i + 1) + '"><\/button>';
+          }).join('') + '<\/div>' : '')
+        + '<button class="act-more" aria-expanded="false"><span>อ่านกิจกรรมเพิ่มเติม<\/span> <span class="act-chev">&#8964;<\/span><\/button>'
+        + '<div class="act-detail"><p class="act-desc"><\/p><div class="act-photos"><\/div><\/div>';
+
+      var idx = 0, open = false;
+      var q = function(c) { return box.querySelector(c); };
+      var main = q('.act-main'), noimg = q('.act-noimg');
+      function photosOf(a) {
+        var list = [];
+        if (a.image) list.push(a.image);
+        (a.images || []).forEach(function(src) { if (src && list.indexOf(src) < 0) list.push(src); });
+        return list;
+      }
+      function setMain(src) {
+        main.style.display = src ? '' : 'none';
+        noimg.style.display = src ? 'none' : '';
+        if (src) main.src = src;
+      }
+      function show(i) {
+        idx = (i + data.length) % data.length;
+        var a = data[idx], ph = photosOf(a);
+        q('.act-title').textContent = a.name;
+        q('.act-sub').textContent = a.date || 'Gallery';
+        main.alt = a.name;
+        setMain(ph[0] || '');
+        q('.act-desc').textContent = a.description || '';
+        q('.act-photos').innerHTML = ph.length > 1 ? ph.map(function(src, j) {
+          return '<img src="' + h(src) + '" alt="" loading="lazy" data-j="' + j + '"' + (j === 0 ? ' class="on"' : '') + '>';
+        }).join('') : '';
+        box.querySelectorAll('.act-dot').forEach(function(d, j) { d.classList.toggle('on', j === idx); });
+      }
+      if (multi) {
+        q('.act-prev').onclick = function() { show(idx - 1); };
+        q('.act-next').onclick = function() { show(idx + 1); };
+        box.querySelectorAll('.act-dot').forEach(function(d) { d.onclick = function() { show(+d.dataset.i); }; });
+      }
+      q('.act-more').onclick = function() {
+        open = !open;
+        box.classList.toggle('act-open', open);
+        this.setAttribute('aria-expanded', open);
+        this.firstChild.textContent = open ? 'ซ่อนรายละเอียด' : 'อ่านกิจกรรมเพิ่มเติม';
+      };
+      q('.act-photos').onclick = function(e) {
+        var t = e.target.closest('img'); if (!t) return;
+        setMain(t.src);
+        this.querySelectorAll('img').forEach(function(im) { im.classList.toggle('on', im === t); });
+      };
+      main.onclick = function() {
+        var lb = document.querySelector('.lightbox');
+        if (lb) { lb.querySelector('img').src = main.src; lb.classList.add('active'); }
+      };
+      show(0);
     }
 
     /* CERTIFICATES — fully data-driven (built-ins live in localStorage) */
@@ -2561,7 +2684,7 @@
         var vis=JSON.parse(raw);
         var map={
           about:'#about', skills:'#skills', soft_skills:'#soft-skills',
-          experience:'#experience', projects:'#projects',
+          experience:'#experience', projects:'#projects', activities:'#activities',
           certificates:'#certificates', education:'#education', contact:'#contact'
         };
         Object.keys(map).forEach(function(k){
@@ -2595,6 +2718,7 @@
       applyTheme();
       renderExperience();
       renderCompetitions();
+      renderActivities();
       renderCertificates();
       renderPortfolio();
       renderSkills();

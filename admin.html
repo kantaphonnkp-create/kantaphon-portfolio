@@ -988,6 +988,12 @@
           <span class="nav-count" id="count-competitions">0</span>
         </div>
 
+        <div class="nav-item" data-section="activities" onclick="switchSection('activities')">
+          <span class="nav-icon">&#127881;</span>
+          Activities
+          <span class="nav-count" id="count-activities">0</span>
+        </div>
+
         <div class="nav-item" data-section="certificates" onclick="switchSection('certificates')">
           <span class="nav-icon">&#127891;</span>
           Certificates
@@ -1081,6 +1087,24 @@
           <button class="btn btn-primary" onclick="openModal('competitions', null)">+ Add Competition</button>
         </div>
         <div id="list-competitions" class="items-list"></div>
+      </div>
+
+      <!-- ACTIVITIES -->
+      <div class="section-panel" id="panel-activities">
+        <div class="panel-header">
+          <div>
+            <div class="panel-title">Activities</div>
+            <div class="panel-desc">Activities you've taken part in — name, description and photos. Shown on the portfolio in this order.</div>
+          </div>
+          <div class="panel-header-actions">
+            <button class="ph-btn vis-btn" id="vis-btn-activities" title="Show / hide on site" onclick="toggleSectionVis('activities')">&#128065;</button>
+            <button class="ph-btn" title="Collapse panel" onclick="togglePanelCollapse('panel-activities')"><span class="ph-chevron">&#8963;</span></button>
+          </div>
+        </div>
+        <div class="panel-toolbar">
+          <button class="btn btn-primary" onclick="openModal('activities', null)">+ Add Activity</button>
+        </div>
+        <div id="list-activities" class="items-list"></div>
       </div>
 
       <!-- CERTIFICATES -->
@@ -1332,7 +1356,8 @@ git push</pre>
       portfolio:    'cms_portfolio',
       skills:       'cms_skills',
       soft_skills:  'cms_soft_skills',
-      connections:  'cms_skill_connections'
+      connections:  'cms_skill_connections',
+      activities:   'cms_activities'
     };
 
     const LABELS = {
@@ -1342,7 +1367,8 @@ git push</pre>
       portfolio:    'Portfolio Item',
       skills:       'Skill',
       soft_skills:  'Soft Skill',
-      connections:  'Connection'
+      connections:  'Connection',
+      activities:   'Activity'
     };
 
     const EMPTY_STATES = {
@@ -1352,7 +1378,8 @@ git push</pre>
       portfolio:    ['&#128196;', 'No portfolio items yet','Click "+ Add Item" to add articles and projects'],
       skills:       ['&#129504;', 'No skills yet',         'Click "+ Add Skill" to add one.'],
       soft_skills:  ['&#129504;', 'No soft skills yet',    'Click "+ Add Soft Skill" to add one.'],
-      connections:  ['&#128279;', 'No connections yet',    'Click "+ Add Connection" to link a Hard Skill with a Soft Skill.']
+      connections:  ['&#128279;', 'No connections yet',    'Click "+ Add Connection" to link a Hard Skill with a Soft Skill.'],
+      activities:   ['&#127881;', 'No activities yet',     'Click "+ Add Activity" to add one.']
     };
 
     /* ─────────────────────────────────────────────────
@@ -1621,7 +1648,7 @@ git push</pre>
     }
 
     function renderAll() {
-      ['experience', 'competitions', 'certificates', 'portfolio'].forEach(renderSection);
+      ['experience', 'competitions', 'activities', 'certificates', 'portfolio'].forEach(renderSection);
     }
 
     function switchSection(sec) {
@@ -1637,7 +1664,7 @@ git push</pre>
       if (sec === 'skills')      { renderSection('skills'); renderSection('soft_skills'); renderSection('connections'); refreshVisButtons(); }
       if (sec === 'publish')     renderPublishStats();
       if (sec === 'visibility')  renderVisibilityPanel();
-      if (['experience','competitions','certificates','portfolio'].includes(sec)) refreshVisButtons();
+      if (['experience','competitions','activities','certificates','portfolio'].includes(sec)) { renderSection(sec); refreshVisButtons(); }
     }
 
     /* ═══════════════════════════════════════════════════
@@ -1797,6 +1824,14 @@ git push</pre>
             badge: item.isCurrent ? 'Current' : ''
           };
         }
+        case 'activities': {
+          const n = (item.images || []).length;
+          return {
+            name:  item.name || 'Untitled Activity',
+            meta:  [item.date, n ? n + ' photo' + (n > 1 ? 's' : '') : '', (item.description || '').slice(0, 60)].filter(Boolean).join(' · '),
+            badge: ''
+          };
+        }
         case 'competitions':
           return {
             name:  item.name || 'Untitled',
@@ -1878,6 +1913,7 @@ git push</pre>
       if (sec === 'competitions') initTagInput();
       if (sec === 'experience')   initWorksEditor(item);
       if (sec === 'skills')       initSkillImages(item);
+      if (sec === 'activities')   initActivityImages(item);
       // soft_skills has no extra init needed
     }
 
@@ -1895,6 +1931,7 @@ git push</pre>
       switch (sec) {
         case 'experience':   return formExperience(item);
         case 'competitions': return formCompetitions(item);
+        case 'activities':   return formActivity(item);
         case 'certificates': return formCertificates(item);
         case 'portfolio':    return formPortfolio(item);
         case 'skills':       return formSkills(item);
@@ -2742,6 +2779,7 @@ git push</pre>
       switch (currentSection) {
         case 'experience':   item = collectExperience();   break;
         case 'competitions': item = collectCompetitions(); break;
+        case 'activities':   item = collectActivity();     break;
         case 'certificates': item = collectCertificates(); break;
         case 'portfolio':    item = collectPortfolio();    break;
         case 'skills':       item = collectSkills();       break;
@@ -2794,6 +2832,95 @@ git push</pre>
         showToast('Please fill in all required fields', 'error'); return null;
       }
       return { name, year, description, tags: [...tagList], image: getImgData('comp-img') };
+    }
+
+    /* ── ACTIVITIES: name, description, cover image + photo gallery ── */
+    function formActivity(item) {
+      return `
+        <div class="form-group">
+          <label class="form-label">Activity Name <span class="req">*</span></label>
+          <input id="act-name" class="form-input" type="text"
+                 value="${esc(item.name || '')}"
+                 placeholder="e.g. Volunteer Marketing Workshop">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date / Period</label>
+          <input id="act-date" class="form-input" type="text"
+                 value="${esc(item.date || '')}"
+                 placeholder="e.g. March 2025">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Description <span class="req">*</span></label>
+          <textarea id="act-desc" class="form-input" rows="4"
+                    placeholder="What was the activity, what did you do, and what came out of it?"
+                    style="resize:vertical;">${esc(item.description || '')}</textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Cover Image</label>
+          ${buildImageUpload('act-img', item.image || '')}
+        </div>
+        <div class="form-group" style="border:1px solid var(--border2);border-radius:9px;padding:1rem;background:var(--surface);">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:0.6rem;margin-bottom:0.6rem;">
+            <label class="form-label" style="margin-bottom:0;">Activity Photos <span style="color:var(--muted2);font-weight:400;">(illustrations)</span></label>
+            <button type="button" class="btn btn-primary btn-sm" onclick="addActivityImageBlock()">&#43; Add Photo</button>
+          </div>
+          <div id="act-images-list"></div>
+          <div id="act-images-empty" class="no-custom-yet" style="margin-top:0;">
+            <span>&#43;</span> No photos yet. Click &ldquo;+ Add Photo&rdquo; to add one or more.
+          </div>
+        </div>`;
+    }
+
+    let actImgKeyCounter = 0;
+    function activityImageBlockHtml(key, src) {
+      return `
+        <div class="act-image-block" data-key="${key}"
+             style="border:1px solid var(--border2);border-radius:9px;padding:1rem;margin-bottom:0.75rem;position:relative;background:var(--card2);">
+          <button type="button" class="btn btn-danger btn-sm"
+                  style="position:absolute;top:0.7rem;right:0.7rem;z-index:1;"
+                  onclick="removeActivityImageBlock('${key}')">Remove</button>
+          ${buildWorkImageUpload(key + '-img', src || '')}
+        </div>`;
+    }
+    function updateActivityImagesEmpty() {
+      const empty = document.getElementById('act-images-empty');
+      const list  = document.getElementById('act-images-list');
+      if (!empty || !list) return;
+      empty.style.display = list.querySelector('.act-image-block') ? 'none' : 'flex';
+    }
+    function initActivityImages(item) {
+      const list = document.getElementById('act-images-list');
+      if (!list) return;
+      list.innerHTML = '';
+      (Array.isArray(item && item.images) ? item.images : []).forEach(src => {
+        list.insertAdjacentHTML('beforeend', activityImageBlockHtml('act' + (actImgKeyCounter++), src));
+      });
+      updateActivityImagesEmpty();
+    }
+    function addActivityImageBlock() {
+      const list = document.getElementById('act-images-list');
+      if (!list) return;
+      list.insertAdjacentHTML('beforeend', activityImageBlockHtml('act' + (actImgKeyCounter++), ''));
+      updateActivityImagesEmpty();
+    }
+    function removeActivityImageBlock(key) {
+      const block = document.querySelector('.act-image-block[data-key="' + key + '"]');
+      if (block) block.remove();
+      updateActivityImagesEmpty();
+    }
+    function collectActivity() {
+      const name        = fval('act-name');
+      const description = fval('act-desc');
+      if (!name || !description) {
+        showToast('Please fill in the activity name and description', 'error'); return null;
+      }
+      const images = [];
+      document.querySelectorAll('#act-images-list .act-image-block').forEach(b => {
+        const hidden = document.getElementById(b.getAttribute('data-key') + '-img-data');
+        const src = hidden ? hidden.value.trim() : '';
+        if (src) images.push(src);
+      });
+      return { name, date: fval('act-date'), description, image: getImgData('act-img'), images };
     }
 
     function collectCertificates() {
@@ -3120,7 +3247,8 @@ git push</pre>
       { key: 'skills',       label: 'Hard Skills',           meta: 'Skills & Competencies cards grid' },
       { key: 'soft_skills',  label: 'Soft Skills (Network)', meta: 'The network graph visualization' },
       { key: 'experience',   label: 'Work Experience',       meta: 'Timeline of your jobs' },
-      { key: 'projects',     label: 'Portfolio / Projects',  meta: 'Competition & portfolio items' },
+      { key: 'activities',   label: 'Activities',            meta: 'Activities you took part in, with photos' },
+  { key: 'projects',     label: 'Portfolio / Projects',  meta: 'Competition & portfolio items' },
       { key: 'certificates', label: 'Certificates',          meta: 'Your certifications' },
       { key: 'education',    label: 'Education',             meta: 'Academic background' },
       { key: 'contact',      label: 'Contact',               meta: 'Contact form / links' }
