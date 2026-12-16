@@ -2844,6 +2844,10 @@
                   }
                 });
                 if (pub) { try { localStorage.setItem('cms_published_v', pub); } catch (e) {} }
+                // The safety timeout may already have rendered the old cached
+                // content; re-render now so the newly published data shows
+                // without needing a second refresh
+                if (done) { try { run(); } catch (e) {} }
               }
             }
           })
