@@ -2383,6 +2383,37 @@
       });
     }
 
+    /* BOX OPACITY — per-section card/box transparency set in admin
+       (cms_box_opacity = { slug: 0-100 }). Overrides --card/--surface
+       inside the section so every card there follows. */
+    function applyBoxOpacity() {
+      var raw = localStorage.getItem('cms_box_opacity');
+      if (!raw) return;
+      var map;
+      try { map = JSON.parse(raw) || {}; } catch (e) { return; }
+      var sel = { about:'#about', skills:'#skills', soft_skills:'#soft-skills', experience:'#experience',
+                  projects:'#projects', activities:'#activities', portfolio:'#portfolio',
+                  certificates:'#certificates', education:'#education', contact:'#contact' };
+      var st = getComputedStyle(document.documentElement);
+      function rgb(v, fb) {
+        v = (v || '').trim();
+        var m = /^#?([0-9a-f]{6})$/i.exec(v);
+        if (!m) return fb;
+        var n = parseInt(m[1], 16);
+        return [(n >> 16) & 255, (n >> 8) & 255, n & 255].join(',');
+      }
+      var card = rgb(st.getPropertyValue('--card'), '17,17,17');
+      var surf = rgb(st.getPropertyValue('--surface'), '10,10,10');
+      Object.keys(map).forEach(function(k) {
+        var el = sel[k] && document.querySelector(sel[k]);
+        if (!el) return;
+        var a = Math.max(0, Math.min(100, parseInt(map[k], 10))) / 100;
+        if (isNaN(a)) return;
+        el.style.setProperty('--card', 'rgba(' + card + ',' + a + ')');
+        el.style.setProperty('--surface', 'rgba(' + surf + ',' + a + ')');
+      });
+    }
+
     function renderSkills() {
       var grid = document.getElementById('skills-grid');
       if (!grid) return;
@@ -2734,6 +2765,7 @@
       renderPortfolio();
       renderSkills();
       renderSkillBridgeGraph();
+      applyBoxOpacity();
       applyBackground(); // after renderPortfolio so the injected #portfolio section exists
       applyProfilePhoto();
       applyVisibility();

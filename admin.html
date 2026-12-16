@@ -1230,6 +1230,15 @@
         </div>
 
         <div style="max-width:620px;">
+          <div style="border:1px solid var(--border);border-radius:11px;padding:1.1rem;margin-bottom:1.2rem;background:var(--card);">
+            <div style="font-weight:600;margin-bottom:0.3rem;">&#9636; Box opacity</div>
+            <div class="form-hint" style="margin:0 0 0.9rem;">How solid the black boxes/cards are in each section. Lower = more see-through, so the background shows behind them.</div>
+            <div id="box-op-list"></div>
+            <div style="display:flex;gap:0.6rem;margin-top:0.6rem;">
+              <button class="btn btn-primary btn-sm" onclick="saveBoxOpacity()">Save</button>
+              <button class="btn btn-danger btn-sm" onclick="resetBoxOpacity()">Reset all to 100%</button>
+            </div>
+          </div>
           <div id="bg-targets"></div>
           <div class="form-hint" style="margin-top:0.4rem;">Tip: pick a dark or low-detail image so text stays readable. Images are auto-resized to 1600px; very large ones may exceed browser storage. Reload the site after saving.</div>
         </div>
@@ -2355,7 +2364,56 @@ git push</pre>
         </div>`;
     }
 
+    /* BOX OPACITY — per-section opacity of the cards/boxes on the site.
+       Keep slugs in sync with BOX_SECTIONS in index.html. */
+    const BOX_TARGETS = [
+      { slug: 'about',        label: 'About Me' },
+      { slug: 'skills',       label: 'Skills' },
+      { slug: 'soft_skills',  label: 'Skills in Action' },
+      { slug: 'experience',   label: 'Work Experience' },
+      { slug: 'projects',     label: 'Competitions' },
+      { slug: 'activities',   label: 'Activities' },
+      { slug: 'portfolio',    label: 'Portfolio' },
+      { slug: 'certificates', label: 'Certificates' },
+      { slug: 'education',    label: 'Education' },
+      { slug: 'contact',      label: 'Contact' }
+    ];
+    function getBoxOpacity() {
+      try { return JSON.parse(localStorage.getItem('cms_box_opacity') || '{}') || {}; } catch (e) { return {}; }
+    }
+    function renderBoxOpacity() {
+      const list = document.getElementById('box-op-list');
+      if (!list) return;
+      const cur = getBoxOpacity();
+      list.innerHTML = BOX_TARGETS.map(t => {
+        const v = cur[t.slug] == null ? 100 : cur[t.slug];
+        return `<div style="display:grid;grid-template-columns:130px 1fr 44px;gap:0.7rem;align-items:center;margin-bottom:0.55rem;">
+            <span style="font-size:0.85rem;">${t.label}</span>
+            <input type="range" min="0" max="100" value="${v}" id="boxop-${t.slug}"
+                   oninput="document.getElementById('boxop-${t.slug}-v').textContent=this.value+'%'"
+                   style="width:100%;accent-color:var(--accent);cursor:pointer;">
+            <span id="boxop-${t.slug}-v" style="color:var(--accent2);font-weight:600;font-size:0.85rem;text-align:right;">${v}%</span>
+          </div>`;
+      }).join('');
+    }
+    function saveBoxOpacity() {
+      const out = {};
+      BOX_TARGETS.forEach(t => {
+        const v = parseInt(document.getElementById('boxop-' + t.slug).value, 10);
+        if (v !== 100) out[t.slug] = v;
+      });
+      if (Object.keys(out).length) localStorage.setItem('cms_box_opacity', JSON.stringify(out));
+      else localStorage.removeItem('cms_box_opacity');
+      showToast('Box opacity saved — reload the site to see it', 'success');
+    }
+    function resetBoxOpacity() {
+      localStorage.removeItem('cms_box_opacity');
+      renderBoxOpacity();
+      showToast('Box opacity reset to 100%', 'success');
+    }
+
     function renderBgPanel() {
+      renderBoxOpacity();
       const wrap = document.getElementById('bg-targets');
       if (!wrap) return;
       wrap.innerHTML = BG_TARGETS.map(bgTargetHtml).join('');
