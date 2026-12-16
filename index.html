@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Kantaphon's Portfolio</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Chonburi&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -645,6 +645,42 @@
       .act-arrow { width: 34px; height: 34px; font-size: 1.3rem; }
       .act-stage { gap: 0.4rem; }
     }
+
+    /* Activities card — themed after YWC21 CI: deep navy + gold, starfield,
+       thin double gold frame, Chonburi/Playfair gold headings */
+    #activities .act-grid {
+      --ywc-gold: #e2cf92; --ywc-gold-dim: #a89663; --ywc-text: #dfe4f2; --ywc-muted: #b9c2d9;
+      position: relative; isolation: isolate;
+      background:
+        radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,.9) 50%, transparent 51%),
+        radial-gradient(1px 1px at 78% 12%, rgba(255,255,255,.7) 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 34% 72%, rgba(255,255,255,.8) 50%, transparent 51%),
+        radial-gradient(1px 1px at 62% 44%, rgba(255,255,255,.6) 50%, transparent 51%),
+        radial-gradient(1px 1px at 88% 82%, rgba(255,255,255,.8) 50%, transparent 51%),
+        radial-gradient(1.5px 1.5px at 48% 90%, rgba(255,255,255,.6) 50%, transparent 51%),
+        radial-gradient(1px 1px at 6% 60%, rgba(255,255,255,.7) 50%, transparent 51%),
+        radial-gradient(1px 1px at 94% 40%, rgba(255,255,255,.6) 50%, transparent 51%),
+        radial-gradient(ellipse at 50% 45%, #0f2a5e 0%, #081733 50%, #030818 100%);
+      border: 1px solid rgba(226,207,146,.38);
+      border-radius: 12px;
+      box-shadow: 0 0 0 1px rgba(3,8,24,.6), 0 18px 60px rgba(3,8,24,.7), 0 0 40px rgba(226,207,146,.08);
+    }
+    #activities .act-grid::before {
+      content: ''; position: absolute; inset: 10px; border: 1px solid rgba(226,207,146,.18);
+      border-radius: 8px; pointer-events: none; z-index: -1;
+    }
+    #activities .act-title { font-family: 'Chonburi', 'Playfair Display', serif; font-weight: 400; color: var(--ywc-gold); letter-spacing: .01em; }
+    #activities .act-sub { font-family: 'Playfair Display', serif; color: var(--ywc-gold-dim); letter-spacing: .12em; text-transform: uppercase; font-size: .85rem; }
+    #activities .act-desc { color: var(--ywc-muted); border-top-color: rgba(226,207,146,.22); scrollbar-color: rgba(226,207,146,.3) transparent; }
+    #activities .act-desc::-webkit-scrollbar-thumb { background: rgba(226,207,146,.3); }
+    #activities .act-link { color: var(--ywc-gold); }
+    #activities .act-link:hover { border-bottom-color: var(--ywc-gold); }
+    #activities .act-frame { background: #061027; border: 1px solid rgba(226,207,146,.35); border-radius: 8px; box-shadow: 0 0 0 4px rgba(6,16,39,.8), 0 0 0 5px rgba(226,207,146,.16); }
+    #activities .act-noimg { color: var(--ywc-gold-dim); }
+    #activities .act-arrow { background: rgba(3,8,24,.7); border-color: rgba(226,207,146,.45); color: var(--ywc-gold); }
+    #activities .act-arrow:hover { background: var(--ywc-gold); border-color: var(--ywc-gold); color: #061027; }
+    #activities .act-dot { width: 9px; height: 9px; border-radius: 1px; transform: rotate(45deg); border-color: rgba(226,207,146,.55); }
+    #activities .act-dot.on { background: var(--ywc-gold); border-color: var(--ywc-gold); transform: rotate(45deg) scale(1.25); box-shadow: 0 0 8px rgba(226,207,146,.6); }
     /* Section visibility — toggled from admin via cms_section_visibility */
     .vis-hidden { display: none !important; }
 
