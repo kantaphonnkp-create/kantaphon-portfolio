@@ -2196,7 +2196,7 @@
             return '<button class="act-dot" data-i="' + i + '" aria-label="Photo ' + (i + 1) + '"><\/button>';
           }).join('') + '<\/div>' : '')
         + '<button class="act-more" aria-expanded="false"><span>อ่านกิจกรรมเพิ่มเติม<\/span> <span class="act-chev">&#8964;<\/span><\/button>'
-        + '<div class="act-detail"><p class="act-desc"><\/p><div class="act-photos"><\/div><\/div>';
+        + '<div class="act-detail"><p class="act-desc"><\/p><\/div>';
 
       var idx = 0, open = false, lastAi = -1;
       var q = function(c) { return box.querySelector(c); };
@@ -2212,13 +2212,7 @@
           q('.act-title').textContent = a.name;
           q('.act-sub').textContent = a.date || 'Gallery';
           q('.act-desc').textContent = a.description || '';
-          var own = [];
-          slides.forEach(function(x, j) { if (x.ai === sl.ai && x.src) own.push(j); });
-          q('.act-photos').innerHTML = own.length > 1 ? own.map(function(j) {
-            return '<img src="' + h(slides[j].src) + '" alt="" loading="lazy" data-i="' + j + '">';
-          }).join('') : '';
         }
-        box.querySelectorAll('.act-photos img').forEach(function(im) { im.classList.toggle('on', +im.dataset.i === idx); });
         box.querySelectorAll('.act-dot').forEach(function(d, j) { d.classList.toggle('on', j === idx); });
       }
       if (multi) {
@@ -2239,9 +2233,6 @@
         box.classList.toggle('act-open', open);
         this.setAttribute('aria-expanded', open);
         this.firstChild.textContent = open ? 'ซ่อนรายละเอียด' : 'อ่านกิจกรรมเพิ่มเติม';
-      };
-      q('.act-photos').onclick = function(e) {
-        var t = e.target.closest('img'); if (t) show(+t.dataset.i);
       };
       main.onclick = function() {
         var lb = document.querySelector('.lightbox');
